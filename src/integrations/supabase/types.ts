@@ -14,7 +14,335 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      certification_criteria: {
+        Row: {
+          category: Database["public"]["Enums"]["cable_category"]
+          created_at: string
+          id: string
+          max_insertion_loss_db: number | null
+          max_length_m: number | null
+          min_next_db: number | null
+          notes: string | null
+          require_wiremap_ok: boolean
+          updated_at: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["cable_category"]
+          created_at?: string
+          id?: string
+          max_insertion_loss_db?: number | null
+          max_length_m?: number | null
+          min_next_db?: number | null
+          notes?: string | null
+          require_wiremap_ok?: boolean
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["cable_category"]
+          created_at?: string
+          id?: string
+          max_insertion_loss_db?: number | null
+          max_length_m?: number | null
+          min_next_db?: number | null
+          notes?: string | null
+          require_wiremap_ok?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      certifications: {
+        Row: {
+          cable_category: Database["public"]["Enums"]["cable_category"] | null
+          created_at: string
+          failed_criteria: string[]
+          id: string
+          insertion_loss_db: number | null
+          link_length_m: number | null
+          next_db: number | null
+          notes: string | null
+          point_id: string
+          result: Database["public"]["Enums"]["cert_result"]
+          technician: string | null
+          tested_at: string
+          updated_at: string
+          wiremap_ok: boolean | null
+        }
+        Insert: {
+          cable_category?: Database["public"]["Enums"]["cable_category"] | null
+          created_at?: string
+          failed_criteria?: string[]
+          id?: string
+          insertion_loss_db?: number | null
+          link_length_m?: number | null
+          next_db?: number | null
+          notes?: string | null
+          point_id: string
+          result?: Database["public"]["Enums"]["cert_result"]
+          technician?: string | null
+          tested_at?: string
+          updated_at?: string
+          wiremap_ok?: boolean | null
+        }
+        Update: {
+          cable_category?: Database["public"]["Enums"]["cable_category"] | null
+          created_at?: string
+          failed_criteria?: string[]
+          id?: string
+          insertion_loss_db?: number | null
+          link_length_m?: number | null
+          next_db?: number | null
+          notes?: string | null
+          point_id?: string
+          result?: Database["public"]["Enums"]["cert_result"]
+          technician?: string | null
+          tested_at?: string
+          updated_at?: string
+          wiremap_ok?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "certifications_point_id_fkey"
+            columns: ["point_id"]
+            isOneToOne: false
+            referencedRelation: "network_points"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      network_points: {
+        Row: {
+          cable_category: Database["public"]["Enums"]["cable_category"]
+          code: string
+          created_at: string
+          description: string | null
+          id: string
+          is_demo: boolean
+          notes: string | null
+          patch_panel_id: string | null
+          patch_panel_port: number | null
+          rack_id: string | null
+          sector_id: string | null
+          switch_id: string | null
+          switch_port: number | null
+          updated_at: string
+        }
+        Insert: {
+          cable_category?: Database["public"]["Enums"]["cable_category"]
+          code: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_demo?: boolean
+          notes?: string | null
+          patch_panel_id?: string | null
+          patch_panel_port?: number | null
+          rack_id?: string | null
+          sector_id?: string | null
+          switch_id?: string | null
+          switch_port?: number | null
+          updated_at?: string
+        }
+        Update: {
+          cable_category?: Database["public"]["Enums"]["cable_category"]
+          code?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_demo?: boolean
+          notes?: string | null
+          patch_panel_id?: string | null
+          patch_panel_port?: number | null
+          rack_id?: string | null
+          sector_id?: string | null
+          switch_id?: string | null
+          switch_port?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "network_points_patch_panel_id_fkey"
+            columns: ["patch_panel_id"]
+            isOneToOne: false
+            referencedRelation: "patch_panels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "network_points_rack_id_fkey"
+            columns: ["rack_id"]
+            isOneToOne: false
+            referencedRelation: "racks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "network_points_sector_id_fkey"
+            columns: ["sector_id"]
+            isOneToOne: false
+            referencedRelation: "sectors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "network_points_switch_id_fkey"
+            columns: ["switch_id"]
+            isOneToOne: false
+            referencedRelation: "switches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patch_panels: {
+        Row: {
+          category: Database["public"]["Enums"]["cable_category"] | null
+          code: string
+          created_at: string
+          id: string
+          name: string | null
+          notes: string | null
+          port_count: number
+          rack_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["cable_category"] | null
+          code: string
+          created_at?: string
+          id?: string
+          name?: string | null
+          notes?: string | null
+          port_count?: number
+          rack_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["cable_category"] | null
+          code?: string
+          created_at?: string
+          id?: string
+          name?: string | null
+          notes?: string | null
+          port_count?: number
+          rack_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patch_panels_rack_id_fkey"
+            columns: ["rack_id"]
+            isOneToOne: false
+            referencedRelation: "racks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      racks: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          location: string | null
+          name: string
+          notes: string | null
+          size_u: number | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          name: string
+          notes?: string | null
+          size_u?: number | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          name?: string
+          notes?: string | null
+          size_u?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      sectors: {
+        Row: {
+          block: string | null
+          code: string
+          created_at: string
+          floor: string | null
+          id: string
+          name: string
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          block?: string | null
+          code: string
+          created_at?: string
+          floor?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          block?: string | null
+          code?: string
+          created_at?: string
+          floor?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      switches: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          management_ip: string | null
+          model: string | null
+          notes: string | null
+          port_count: number
+          rack_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          management_ip?: string | null
+          model?: string | null
+          notes?: string | null
+          port_count?: number
+          rack_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          management_ip?: string | null
+          model?: string | null
+          notes?: string | null
+          port_count?: number
+          rack_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "switches_rack_id_fkey"
+            columns: ["rack_id"]
+            isOneToOne: false
+            referencedRelation: "racks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +351,14 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      cable_category:
+        | "CAT5e"
+        | "CAT6"
+        | "CAT6A"
+        | "CAT7"
+        | "FIBRA_OM3"
+        | "FIBRA_OM4"
+      cert_result: "PASS" | "FAIL" | "PENDENTE"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +485,16 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      cable_category: [
+        "CAT5e",
+        "CAT6",
+        "CAT6A",
+        "CAT7",
+        "FIBRA_OM3",
+        "FIBRA_OM4",
+      ],
+      cert_result: ["PASS", "FAIL", "PENDENTE"],
+    },
   },
 } as const
