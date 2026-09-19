@@ -157,3 +157,39 @@
     color: var(--color-foreground);
   }
 }
+
+:root {
+  --gradient-brand: linear-gradient(135deg, var(--brand), oklch(0.62 0.16 232));
+  --shadow-card: 0 1px 2px oklch(0.45 0.16 258 / 0.06), 0 8px 24px -12px oklch(0.45 0.16 258 / 0.22);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+@utility surface-card {
+  background-color: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+@utility gradient-brand {
+  background-image: var(--gradient-brand);
+}
+
+@utility code-chip {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
