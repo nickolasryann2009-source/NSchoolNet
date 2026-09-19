@@ -10,33 +10,63 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PatchPanelsRouteImport } from './routes/patch-panels'
+import { Route as RacksRouteImport } from './routes/racks'
+import { Route as SwitchesRouteImport } from './routes/switches'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PatchPanelsRoute = PatchPanelsRouteImport.update({
+  id: '/patch-panels',
+  path: '/patch-panels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RacksRoute = RacksRouteImport.update({
+  id: '/racks',
+  path: '/racks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SwitchesRoute = SwitchesRouteImport.update({
+  id: '/switches',
+  path: '/switches',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/patch-panels': typeof PatchPanelsRoute
+  '/racks': typeof RacksRoute
+  '/switches': typeof SwitchesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/patch-panels': typeof PatchPanelsRoute
+  '/racks': typeof RacksRoute
+  '/switches': typeof SwitchesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/patch-panels': typeof PatchPanelsRoute
+  '/racks': typeof RacksRoute
+  '/switches': typeof SwitchesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/patch-panels' | '/racks' | '/switches'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/patch-panels' | '/racks' | '/switches'
+  id: '__root__' | '/' | '/patch-panels' | '/racks' | '/switches'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  PatchPanelsRoute: typeof PatchPanelsRoute
+  RacksRoute: typeof RacksRoute
+  SwitchesRoute: typeof SwitchesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +78,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/patch-panels': {
+      id: '/patch-panels'
+      path: '/patch-panels'
+      fullPath: '/patch-panels'
+      preLoaderRoute: typeof PatchPanelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/racks': {
+      id: '/racks'
+      path: '/racks'
+      fullPath: '/racks'
+      preLoaderRoute: typeof RacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/switches': {
+      id: '/switches'
+      path: '/switches'
+      fullPath: '/switches'
+      preLoaderRoute: typeof SwitchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  PatchPanelsRoute: PatchPanelsRoute,
+  RacksRoute: RacksRoute,
+  SwitchesRoute: SwitchesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
