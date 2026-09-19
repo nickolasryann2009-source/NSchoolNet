@@ -12,7 +12,7 @@ export function StatCard({
   label: string;
   value: string | number;
   icon: LucideIcon;
-  hint?: string;
+  hint?: string | undefined;
   tone?: "default" | "success" | "danger";
 }) {
   return (

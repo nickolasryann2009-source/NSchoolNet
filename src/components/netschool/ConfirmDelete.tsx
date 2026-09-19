@@ -18,7 +18,7 @@ export function ConfirmDelete({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
-  itemLabel?: string;
+  itemLabel?: string | undefined;
 }) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>

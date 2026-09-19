@@ -51,7 +51,7 @@ function friendlyError(error: { message?: string; code?: string }) {
 export function useSaveRow(table: TableName, label: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, values }: { id?: string; values: Record<string, unknown> }) => {
+    mutationFn: async ({ id, values }: { id?: string | undefined; values: Record<string, unknown> }) => {
       const query = id
         ? db.from(table).update(values).eq("id", id)
         : db.from(table).insert(values);

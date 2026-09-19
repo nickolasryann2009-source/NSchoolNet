@@ -24,13 +24,13 @@ export function CrudPage<T extends { id: string; code?: string }>({
   table: TableName;
   label: string;
   title: string;
-  description?: string;
+  description?: string | undefined;
   columns: Column<T>[];
   fields: FieldSpec[];
   searchKeys: (keyof T | string)[];
-  extraContent?: ReactNode;
-  formDescription?: string;
-  formFooter?: (values: FormValues, setValue: (name: string, value: string) => void) => ReactNode;
+  extraContent?: ReactNode | undefined;
+  formDescription?: string | undefined;
+  formFooter?: ((values: FormValues, setValue: (name: string, value: string) => void) => ReactNode) | undefined;
 }) {
   const { data: rows = [], isLoading } = useRows<T>(table);
   const save = useSaveRow(table, label);
@@ -129,7 +129,7 @@ export function CrudPage<T extends { id: string; code?: string }>({
 
       <ConfirmDelete
         open={deleting !== null}
-        onOpenChange={(open) => !open && setDeleting(null)}
+        onOpenChange={(open) => { if (!open) setDeleting(null); }}
         itemLabel={deleting?.code}
         onConfirm={() => {
           if (deleting) remove.mutate(deleting.id);

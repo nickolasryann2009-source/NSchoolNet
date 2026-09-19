@@ -23,12 +23,12 @@ export function DataTable<T extends { id: string }>({
 }: {
   columns: Column<T>[];
   rows: T[];
-  loading?: boolean;
-  emptyMessage?: string;
-  actions?: (row: T) => ReactNode;
-  sortKey?: string;
-  sortAsc?: boolean;
-  onSort?: (key: string) => void;
+  loading?: boolean | undefined;
+  emptyMessage?: string | undefined;
+  actions?: ((row: T) => ReactNode) | undefined;
+  sortKey?: string | undefined;
+  sortAsc?: boolean | undefined;
+  onSort?: ((key: string) => void) | undefined;
 }) {
   return (
     <div className="surface-card overflow-hidden">

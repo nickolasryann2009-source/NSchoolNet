@@ -62,12 +62,12 @@ export function EntityDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  description?: string;
+  description?: string | undefined;
   fields: FieldSpec[];
-  record?: Record<string, unknown> | null;
-  submitting?: boolean;
+  record?: Record<string, unknown> | null | undefined;
+  submitting?: boolean | undefined;
   onSubmit: (values: Record<string, unknown>) => void;
-  footerExtra?: (values: FormValues, setValue: (name: string, value: string) => void) => ReactNode;
+  footerExtra?: ((values: FormValues, setValue: (name: string, value: string) => void) => ReactNode) | undefined;
 }) {
   const [values, setValues] = useState<FormValues>(() => toFormValues(fields, record));
   const [errors, setErrors] = useState<Record<string, string>>({});
