@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CertificacaoRouteImport } from './routes/certificacao'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as EtiquetasRouteImport } from './routes/etiquetas'
+import { Route as InventarioRouteImport } from './routes/inventario'
+import { Route as PatchPanelsRouteImport } from './routes/patch-panels'
+import { Route as PontosRouteImport } from './routes/pontos'
+import { Route as RacksRouteImport } from './routes/racks'
+import { Route as SwitchesRouteImport } from './routes/switches'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertificacaoRoute = CertificacaoRouteImport.update({
+  id: '/certificacao',
+  path: '/certificacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtiquetasRoute = EtiquetasRouteImport.update({
+  id: '/etiquetas',
+  path: '/etiquetas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventarioRoute = InventarioRouteImport.update({
+  id: '/inventario',
+  path: '/inventario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatchPanelsRoute = PatchPanelsRouteImport.update({
+  id: '/patch-panels',
+  path: '/patch-panels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PontosRoute = PontosRouteImport.update({
+  id: '/pontos',
+  path: '/pontos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RacksRoute = RacksRouteImport.update({
+  id: '/racks',
+  path: '/racks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SwitchesRoute = SwitchesRouteImport.update({
+  id: '/switches',
+  path: '/switches',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/certificacao': typeof CertificacaoRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/etiquetas': typeof EtiquetasRoute
+  '/inventario': typeof InventarioRoute
+  '/patch-panels': typeof PatchPanelsRoute
+  '/pontos': typeof PontosRoute
+  '/racks': typeof RacksRoute
+  '/switches': typeof SwitchesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/certificacao': typeof CertificacaoRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/etiquetas': typeof EtiquetasRoute
+  '/inventario': typeof InventarioRoute
+  '/patch-panels': typeof PatchPanelsRoute
+  '/pontos': typeof PontosRoute
+  '/racks': typeof RacksRoute
+  '/switches': typeof SwitchesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/certificacao': typeof CertificacaoRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/etiquetas': typeof EtiquetasRoute
+  '/inventario': typeof InventarioRoute
+  '/patch-panels': typeof PatchPanelsRoute
+  '/pontos': typeof PontosRoute
+  '/racks': typeof RacksRoute
+  '/switches': typeof SwitchesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/certificacao'
+    | '/configuracoes'
+    | '/etiquetas'
+    | '/inventario'
+    | '/patch-panels'
+    | '/pontos'
+    | '/racks'
+    | '/switches'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/certificacao'
+    | '/configuracoes'
+    | '/etiquetas'
+    | '/inventario'
+    | '/patch-panels'
+    | '/pontos'
+    | '/racks'
+    | '/switches'
+  id:
+    | '__root__'
+    | '/'
+    | '/certificacao'
+    | '/configuracoes'
+    | '/etiquetas'
+    | '/inventario'
+    | '/patch-panels'
+    | '/pontos'
+    | '/racks'
+    | '/switches'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CertificacaoRoute: typeof CertificacaoRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
+  EtiquetasRoute: typeof EtiquetasRoute
+  InventarioRoute: typeof InventarioRoute
+  PatchPanelsRoute: typeof PatchPanelsRoute
+  PontosRoute: typeof PontosRoute
+  RacksRoute: typeof RacksRoute
+  SwitchesRoute: typeof SwitchesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/certificacao': {
+      id: '/certificacao'
+      path: '/certificacao'
+      fullPath: '/certificacao'
+      preLoaderRoute: typeof CertificacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etiquetas': {
+      id: '/etiquetas'
+      path: '/etiquetas'
+      fullPath: '/etiquetas'
+      preLoaderRoute: typeof EtiquetasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventario': {
+      id: '/inventario'
+      path: '/inventario'
+      fullPath: '/inventario'
+      preLoaderRoute: typeof InventarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patch-panels': {
+      id: '/patch-panels'
+      path: '/patch-panels'
+      fullPath: '/patch-panels'
+      preLoaderRoute: typeof PatchPanelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pontos': {
+      id: '/pontos'
+      path: '/pontos'
+      fullPath: '/pontos'
+      preLoaderRoute: typeof PontosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/racks': {
+      id: '/racks'
+      path: '/racks'
+      fullPath: '/racks'
+      preLoaderRoute: typeof RacksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/switches': {
+      id: '/switches'
+      path: '/switches'
+      fullPath: '/switches'
+      preLoaderRoute: typeof SwitchesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CertificacaoRoute: CertificacaoRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
+  EtiquetasRoute: EtiquetasRoute,
+  InventarioRoute: InventarioRoute,
+  PatchPanelsRoute: PatchPanelsRoute,
+  PontosRoute: PontosRoute,
+  RacksRoute: RacksRoute,
+  SwitchesRoute: SwitchesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

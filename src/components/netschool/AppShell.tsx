@@ -1,0 +1,103 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  Cable,
+  LayoutDashboard,
+  Menu,
+  Network,
+  Server,
+  Settings,
+  ShieldCheck,
+  Tag,
+  Boxes,
+  Router as RouterIcon,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
+
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/inventario", label: "Inventário", icon: Boxes },
+  { to: "/pontos", label: "Pontos de Rede", icon: Network },
+  { to: "/racks", label: "Racks", icon: Server },
+  { to: "/patch-panels", label: "Patch Panels", icon: Cable },
+  { to: "/switches", label: "Switches", icon: RouterIcon },
+  { to: "/certificacao", label: "Certificação", icon: ShieldCheck },
+  { to: "/etiquetas", label: "Etiquetas", icon: Tag },
+  { to: "/configuracoes", label: "Configurações", icon: Settings },
+] as const;
+
+function Brand() {
+  return (
+    <div className="flex items-center gap-3 px-5 py-5">
+      <div className="gradient-brand flex size-10 items-center justify-center rounded-xl text-primary-foreground">
+        <Network className="size-5" />
+      </div>
+      <div className="leading-tight">
+        <p className="font-display text-lg font-bold text-foreground">NetSchool</p>
+        <p className="text-[11px] text-muted-foreground">Gestão da Rede Estruturada Escolar</p>
+      </div>
+    </div>
+  );
+}
+
+function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  return (
+    <nav className="flex flex-col gap-1 px-3 pb-6">
+      {NAV.map(({ to, label, icon: Icon }) => {
+        const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+        return (
+          <Link
+            key={to}
+            to={to}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+              active
+                ? "bg-brand-soft text-accent-foreground"
+                : "text-muted-foreground hover:bg-secondary hover:text-foreground",
+            )}
+          >
+            <Icon className="size-4 shrink-0" />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-background">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-card lg:flex lg:flex-col">
+        <Brand />
+        <div className="overflow-y-auto">
+          <NavList />
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-card/90 px-4 py-3 backdrop-blur lg:hidden">
+        <Sheet open={open} onOpenChange={setOpen}>
+          <SheetTrigger className="rounded-lg border border-border p-2 text-foreground" aria-label="Abrir menu">
+            <Menu className="size-5" />
+          </SheetTrigger>
+          <SheetContent side="left" className="w-72 p-0">
+            <Brand />
+            <NavList onNavigate={() => setOpen(false)} />
+          </SheetContent>
+        </Sheet>
+        <span className="font-display font-bold">NetSchool</span>
+      </header>
+
+      <main className="lg:pl-64">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</div>
+      </main>
+    </div>
+  );
+}

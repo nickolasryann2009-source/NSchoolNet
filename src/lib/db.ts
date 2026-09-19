@@ -1,0 +1,89 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+
+// O schema do NetSchool é acessado de forma genérica para manter um CRUD reutilizável.
+const db = supabase as unknown as {
+  from: (table: string) => any;
+};
+
+export type TableName =
+  | "sectors"
+  | "racks"
+  | "patch_panels"
+  | "switches"
+  | "network_points"
+  | "certifications"
+  | "certification_criteria";
+
+const DEFAULT_ORDER: Record<TableName, string> = {
+  sectors: "code",
+  racks: "code",
+  patch_panels: "code",
+  switches: "code",
+  network_points: "code",
+  certifications: "tested_at",
+  certification_criteria: "category",
+};
+
+export function useRows<T>(table: TableName, options?: { descending?: boolean }) {
+  return useQuery({
+    queryKey: [table],
+    queryFn: async (): Promise<T[]> => {
+      const { data, error } = await db
+        .from(table)
+        .select("*")
+        .order(DEFAULT_ORDER[table], { ascending: !options?.descending });
+      if (error) throw error;
+      return (data ?? []) as T[];
+    },
+  });
+}
+
+function friendlyError(error: { message?: string; code?: string }) {
+  if (error.code === "23505" || error.message?.includes("duplicate key")) {
+    return "Já existe um registro com esse código.";
+  }
+  return error.message ?? "Erro inesperado ao salvar.";
+}
+
+export function useSaveRow(table: TableName, label: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, values }: { id?: string | undefined; values: Record<string, unknown> }) => {
+      const query = id
+        ? db.from(table).update(values).eq("id", id)
+        : db.from(table).insert(values);
+      const { error } = await query;
+      if (error) throw error;
+      return true;
+    },
+    onSuccess: (_data, variables) => {
+      qc.invalidateQueries();
+      toast.success(variables.id ? `${label} atualizado com sucesso.` : `${label} cadastrado com sucesso.`);
+    },
+    onError: (error: any) => toast.error(friendlyError(error)),
+  });
+}
+
+export function useDeleteRow(table: TableName, label: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await db.from(table).delete().eq("id", id);
+      if (error) throw error;
+      return true;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries();
+      toast.success(`${label} excluído.`);
+    },
+    onError: (error: any) =>
+      toast.error(
+        error?.message?.includes("violates foreign key")
+          ? "Não é possível excluir: existem registros vinculados."
+          : (error?.message ?? "Erro ao excluir."),
+      ),
+  });
+}
