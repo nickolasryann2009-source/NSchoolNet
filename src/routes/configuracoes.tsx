@@ -183,7 +183,7 @@ function ConfiguracoesPage() {
         open={sectorDialog}
         onOpenChange={setSectorDialog}
         title={editingSector ? "Editar sala/setor" : "Nova sala/setor"}
-        record={editingSector}
+        record={editingSector as Record<string, unknown> | null}
         submitting={saveSector.isPending}
         fields={[
           { name: "code", label: "Código", required: true, placeholder: "S01" },
@@ -205,7 +205,7 @@ function ConfiguracoesPage() {
         onOpenChange={setCriteriaDialog}
         title={editingCriteria ? "Editar critério" : "Novo critério"}
         description="Deixe em branco os limites que ainda não foram definidos pela equipe."
-        record={editingCriteria}
+        record={editingCriteria as unknown as Record<string, unknown> | null}
         submitting={saveCriteria.isPending}
         fields={[
           { name: "category", label: "Categoria do cabo", type: "select", required: true, options: categoryOptions },
