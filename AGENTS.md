@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Keep demonstration entry state in a browser-only provider with a sessionStorage flag; it is presentation navigation, never authentication, and must not modify data operations or store credentials.
