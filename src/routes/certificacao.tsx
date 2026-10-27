@@ -23,6 +23,8 @@ import { usePointsData } from "@/lib/usePointsData";
 export const Route = createFileRoute("/certificacao")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Certificação — NetSchool" },
       {
         name: "description",

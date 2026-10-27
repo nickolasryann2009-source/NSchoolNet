@@ -9,6 +9,8 @@ import { usePointsData } from "@/lib/usePointsData";
 export const Route = createFileRoute("/racks")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Racks — NetSchool" },
       {
         name: "description",

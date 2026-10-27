@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Cable,
   LayoutDashboard,
@@ -10,10 +10,13 @@ import {
   Tag,
   Boxes,
   Router as RouterIcon,
+  LogOut,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { useDemoSession } from "@/components/netschool/DemoSession";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -72,6 +75,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const { leave } = useDemoSession();
+  const navigate = useNavigate();
+
+  function handleLeave() {
+    leave();
+    setOpen(false);
+    void navigate({ to: "/login", replace: true });
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -79,6 +90,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Brand />
         <div className="overflow-y-auto">
           <NavList />
+        </div>
+        <div className="mt-auto border-t border-border p-3">
+          <Button variant="ghost" onClick={handleLeave} className="w-full justify-start text-muted-foreground">
+            <LogOut /> Sair
+          </Button>
         </div>
       </aside>
 
@@ -93,6 +109,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </SheetContent>
         </Sheet>
         <span className="font-display font-bold">NetSchool</span>
+        <Button variant="ghost" onClick={handleLeave} className="ml-auto text-muted-foreground">
+          <LogOut /> Sair
+        </Button>
       </header>
 
       <main className="lg:pl-64">

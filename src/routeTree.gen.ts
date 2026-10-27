@@ -14,6 +14,7 @@ import { Route as CertificacaoRouteImport } from './routes/certificacao'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as EtiquetasRouteImport } from './routes/etiquetas'
 import { Route as InventarioRouteImport } from './routes/inventario'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PatchPanelsRouteImport } from './routes/patch-panels'
 import { Route as PontosRouteImport } from './routes/pontos'
 import { Route as RacksRouteImport } from './routes/racks'
@@ -44,6 +45,11 @@ const InventarioRoute = InventarioRouteImport.update({
   path: '/inventario',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatchPanelsRoute = PatchPanelsRouteImport.update({
   id: '/patch-panels',
   path: '/patch-panels',
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes': typeof ConfiguracoesRoute
   '/etiquetas': typeof EtiquetasRoute
   '/inventario': typeof InventarioRoute
+  '/login': typeof LoginRoute
   '/patch-panels': typeof PatchPanelsRoute
   '/pontos': typeof PontosRoute
   '/racks': typeof RacksRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/configuracoes': typeof ConfiguracoesRoute
   '/etiquetas': typeof EtiquetasRoute
   '/inventario': typeof InventarioRoute
+  '/login': typeof LoginRoute
   '/patch-panels': typeof PatchPanelsRoute
   '/pontos': typeof PontosRoute
   '/racks': typeof RacksRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/configuracoes': typeof ConfiguracoesRoute
   '/etiquetas': typeof EtiquetasRoute
   '/inventario': typeof InventarioRoute
+  '/login': typeof LoginRoute
   '/patch-panels': typeof PatchPanelsRoute
   '/pontos': typeof PontosRoute
   '/racks': typeof RacksRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/etiquetas'
     | '/inventario'
+    | '/login'
     | '/patch-panels'
     | '/pontos'
     | '/racks'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/etiquetas'
     | '/inventario'
+    | '/login'
     | '/patch-panels'
     | '/pontos'
     | '/racks'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/configuracoes'
     | '/etiquetas'
     | '/inventario'
+    | '/login'
     | '/patch-panels'
     | '/pontos'
     | '/racks'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   EtiquetasRoute: typeof EtiquetasRoute
   InventarioRoute: typeof InventarioRoute
+  LoginRoute: typeof LoginRoute
   PatchPanelsRoute: typeof PatchPanelsRoute
   PontosRoute: typeof PontosRoute
   RacksRoute: typeof RacksRoute
@@ -184,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InventarioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patch-panels': {
       id: '/patch-panels'
       path: '/patch-panels'
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfiguracoesRoute: ConfiguracoesRoute,
   EtiquetasRoute: EtiquetasRoute,
   InventarioRoute: InventarioRoute,
+  LoginRoute: LoginRoute,
   PatchPanelsRoute: PatchPanelsRoute,
   PontosRoute: PontosRoute,
   RacksRoute: RacksRoute,
