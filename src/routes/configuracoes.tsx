@@ -19,6 +19,8 @@ import { categoryOptions } from "@/lib/netschool-options";
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Configurações — NetSchool" },
       {
         name: "description",

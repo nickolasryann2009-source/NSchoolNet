@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { strict as assert } from "node:assert";
 import { DEMO_SESSION_KEY, enterDemo, hasDemoSession, leaveDemo } from "./demo-session";
 
 function memoryStorage() {
@@ -13,17 +14,17 @@ function memoryStorage() {
 describe("demonstration entry", () => {
   test("entry requires no credentials and stores only a demonstration flag", () => {
     const storage = memoryStorage();
-    expect(hasDemoSession(storage)).toBe(false);
+    assert.equal(hasDemoSession(storage), false);
     enterDemo(storage);
-    expect(hasDemoSession(storage)).toBe(true);
-    expect(storage.getItem(DEMO_SESSION_KEY)).toBe("entered");
+    assert.equal(hasDemoSession(storage), true);
+    assert.equal(storage.getItem(DEMO_SESSION_KEY), "entered");
   });
 
   test("Sair clears the demonstration entry", () => {
     const storage = memoryStorage();
     enterDemo(storage);
     leaveDemo(storage);
-    expect(hasDemoSession(storage)).toBe(false);
-    expect(storage.getItem(DEMO_SESSION_KEY)).toBe(null);
+    assert.equal(hasDemoSession(storage), false);
+    assert.equal(storage.getItem(DEMO_SESSION_KEY), null);
   });
 });
