@@ -1,3 +1,4 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/netschool/AppShell";
@@ -5,6 +6,7 @@ import { CrudPage } from "@/components/netschool/CrudPage";
 import type { Column } from "@/components/netschool/DataTable";
 import { ResultBadge } from "@/components/netschool/ResultBadge";
 import { Button } from "@/components/ui/button";
+import { useDemoSession } from "@/components/netschool/DemoSession";
 import { buildPointCode, type NetworkPoint } from "@/lib/netschool";
 import { categoryOptions, refOptions } from "@/lib/netschool-options";
 import { usePointsData, type EnrichedPoint } from "@/lib/usePointsData";
@@ -31,6 +33,9 @@ export const Route = createFileRoute("/pontos")({
 });
 
 function PontosPage() {
+  const { role } = useDemoSession();
+  const isManager = role === "manager";
+
   const { points, sectors, racks, panels, switches } = usePointsData();
 
   const columns: Column<EnrichedPoint>[] = [
@@ -40,7 +45,11 @@ function PontosPage() {
       render: (row) => <span className="code-chip font-semibold">{row.code}</span>,
     },
     { key: "sectorName", header: "Sala/Setor" },
-    { key: "description", header: "Descrição", render: (row) => row.description ?? "—" },
+    {
+      key: "description",
+      header: "Descrição",
+      render: (row) => row.description ?? "—",
+    },
     {
       key: "path",
       header: "Caminho",
@@ -51,7 +60,11 @@ function PontosPage() {
       ),
     },
     { key: "categoryLabel", header: "Categoria" },
-    { key: "result", header: "Certificação", render: (row) => <ResultBadge result={row.result} /> },
+    {
+      key: "result",
+      header: "Certificação",
+      render: (row) => <ResultBadge result={row.result} />,
+    },
   ];
 
   return (
@@ -72,13 +85,45 @@ function PontosPage() {
             placeholder: "R01-PP01-P12",
             help: "Padrão: código do rack + patch panel + porta.",
           },
-          { name: "sector_id", label: "Sala/Setor", type: "select", options: refOptions(sectors) },
-          { name: "description", label: "Descrição", placeholder: "Tomada ao lado da lousa" },
-          { name: "rack_id", label: "Rack", type: "select", options: refOptions(racks) },
-          { name: "patch_panel_id", label: "Patch panel", type: "select", options: refOptions(panels) },
-          { name: "patch_panel_port", label: "Porta do patch panel", type: "number" },
-          { name: "switch_id", label: "Switch", type: "select", options: refOptions(switches) },
-          { name: "switch_port", label: "Porta do switch", type: "number" },
+          {
+            name: "sector_id",
+            label: "Sala/Setor",
+            type: "select",
+            options: refOptions(sectors),
+          },
+          {
+            name: "description",
+            label: "Descrição",
+            placeholder: "Tomada ao lado da lousa",
+          },
+          {
+            name: "rack_id",
+            label: "Rack",
+            type: "select",
+            options: refOptions(racks),
+          },
+          {
+            name: "patch_panel_id",
+            label: "Patch panel",
+            type: "select",
+            options: refOptions(panels),
+          },
+          {
+            name: "patch_panel_port",
+            label: "Porta do patch panel",
+            type: "number",
+          },
+          {
+            name: "switch_id",
+            label: "Switch",
+            type: "select",
+            options: refOptions(switches),
+          },
+          {
+            name: "switch_port",
+            label: "Porta do switch",
+            type: "number",
+          },
           {
             name: "cable_category",
             label: "Categoria do cabo",
@@ -86,22 +131,35 @@ function PontosPage() {
             required: true,
             options: categoryOptions,
           },
-          { name: "notes", label: "Observações", type: "textarea" },
+          {
+            name: "notes",
+            label: "Observações",
+            type: "textarea",
+          },
         ]}
-        formFooter={(values, setValue) => (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => {
-              const rack = racks.find((item) => item.id === values["rack_id"]);
-              const panel = panels.find((item) => item.id === values["patch_panel_id"]);
-              const code = buildPointCode(rack?.code, panel?.code, values["patch_panel_port"]);
-              if (code) setValue("code", code);
-            }}
-          >
-            Gerar código padronizado
-          </Button>
-        )}
+        formFooter={
+          isManager
+            ? (values, setValue) => (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    const rack = racks.find((item) => item.id === values["rack_id"]);
+                    const panel = panels.find((item) => item.id === values["patch_panel_id"]);
+                    const code = buildPointCode(
+                      rack?.code,
+                      panel?.code,
+                      values["patch_panel_port"]
+                    );
+                    if (code) setValue("code", code);
+                  }}
+                >
+                  Gerar código padronizado
+                </Button>
+              )
+            : undefined
+        }
+        readOnly={!isManager}
       />
     </AppShell>
   );

@@ -1,8 +1,10 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppShell } from "@/components/netschool/AppShell";
 import { CrudPage } from "@/components/netschool/CrudPage";
 import type { Column } from "@/components/netschool/DataTable";
+import { useDemoSession } from "@/components/netschool/DemoSession";
 import type { Rack } from "@/lib/netschool";
 import { usePointsData } from "@/lib/usePointsData";
 
@@ -27,13 +29,30 @@ export const Route = createFileRoute("/racks")({
 });
 
 function RacksPage() {
+  const { role } = useDemoSession();
+  const isManager = role === "manager";
+
   const { panels, switches, points } = usePointsData();
 
   const columns: Column<Rack>[] = [
-    { key: "code", header: "Código", render: (row) => <span className="code-chip font-semibold">{row.code}</span> },
+    {
+      key: "code",
+      header: "Código",
+      render: (row) => (
+        <span className="code-chip font-semibold">{row.code}</span>
+      ),
+    },
     { key: "name", header: "Nome" },
-    { key: "location", header: "Localização", render: (row) => row.location ?? "—" },
-    { key: "size_u", header: "Altura (U)", render: (row) => row.size_u ?? "—" },
+    {
+      key: "location",
+      header: "Localização",
+      render: (row) => row.location ?? "—",
+    },
+    {
+      key: "size_u",
+      header: "Altura (U)",
+      render: (row) => row.size_u ?? "—",
+    },
     {
       key: "equipment",
       header: "Equipamentos associados",
@@ -41,6 +60,7 @@ function RacksPage() {
         const panelCount = panels.filter((p) => p.rack_id === row.id).length;
         const switchCount = switches.filter((s) => s.rack_id === row.id).length;
         const pointCount = points.filter((p) => p.rack_id === row.id).length;
+
         return (
           <span className="text-muted-foreground">
             {panelCount} patch panel(s) · {switchCount} switch(es) · {pointCount} ponto(s)
@@ -66,6 +86,7 @@ function RacksPage() {
           { name: "size_u", label: "Quantidade de U", type: "number" },
           { name: "notes", label: "Observações", type: "textarea" },
         ]}
+        readOnly={!isManager}
       />
     </AppShell>
   );

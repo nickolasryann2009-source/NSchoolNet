@@ -1,57 +1,153 @@
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { User } from "@supabase/supabase-js";
 
-import { enterDemo, hasDemoSession, leaveDemo } from "@/lib/demo-session";
+import { supabase } from "@/integrations/supabase/client";
 
-type DemoSession = {
+type SessionContextType = {
   ready: boolean;
   entered: boolean;
+  user: User | null;
+  role: "manager" | "teacher" | null;
   enter: () => void;
-  leave: () => void;
+  leave: () => Promise<void>;
 };
 
-const DemoSessionContext = createContext<DemoSession | null>(null);
+const SessionContext = createContext<SessionContextType | null>(null);
 
 export function DemoSessionProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
-  const [entered, setEntered] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<"manager" | "teacher" | null>(null);
 
   useEffect(() => {
-    try {
-      setEntered(hasDemoSession(window.sessionStorage));
-    } catch {
-      // Browser storage is optional: demonstration entry still works in memory.
+    let active = true;
+    let requestId = 0;
+
+    const db = supabase as unknown as {
+      from: (table: string) => any;
+    };
+
+    async function syncUser(nextUser: User | null) {
+      const currentRequest = ++requestId;
+
+      if (!nextUser) {
+        if (active) {
+          setUser(null);
+          setRole(null);
+        }
+        return;
+      }
+
+      try {
+        const { data: roleData, error } = await db
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", nextUser.id)
+          .maybeSingle();
+
+        if (!active || currentRequest !== requestId) return;
+
+        if (
+          error ||
+          !roleData ||
+          !["manager", "teacher"].includes(roleData.role)
+        ) {
+          setUser(null);
+          setRole(null);
+          await supabase.auth.signOut();
+          return;
+        }
+
+        setUser(nextUser);
+        setRole(roleData.role as "manager" | "teacher");
+      } catch {
+        if (active && currentRequest === requestId) {
+          setUser(null);
+          setRole(null);
+        }
+      }
     }
-    setReady(true);
+
+    async function initialize() {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+
+        if (error) throw error;
+
+        await syncUser(data.user);
+      } catch {
+        if (active) {
+          setUser(null);
+          setRole(null);
+        }
+      } finally {
+        if (active) setReady(true);
+      }
+    }
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setTimeout(() => {
+          void syncUser(session?.user ?? null);
+        }, 0);
+      }
+    );
+
+    void initialize();
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
-  function enter() {
-    try { enterDemo(window.sessionStorage); } catch { /* Storage may be disabled. */ }
-    setEntered(true);
-  }
-
-  function leave() {
-    try { leaveDemo(window.sessionStorage); } catch { /* Storage may be disabled. */ }
-    setEntered(false);
+  async function leave() {
+    await supabase.auth.signOut();
+    setUser(null);
+    setRole(null);
   }
 
   return (
-    <DemoSessionContext.Provider value={{ ready, entered, enter, leave }}>
+    <SessionContext.Provider
+      value={{
+        ready,
+        entered: !!user && !!role,
+        user,
+        role,
+        enter: () => {},
+        leave,
+      }}
+    >
       {children}
-    </DemoSessionContext.Provider>
+    </SessionContext.Provider>
   );
 }
 
 export function useDemoSession() {
-  const session = useContext(DemoSessionContext);
-  if (!session) throw new Error("DemoSessionProvider is required");
+  const session = useContext(SessionContext);
+
+  if (!session) {
+    throw new Error("SessionProvider is required");
+  }
+
   return session;
 }
 
-// Presentation-only navigation, not authentication or protection of stored data.
 export function DemoEntryBoundary({ children }: { children: ReactNode }) {
   const { ready, entered } = useDemoSession();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
   const navigate = useNavigate();
   const isLogin = pathname === "/login";
 
@@ -59,8 +155,14 @@ export function DemoEntryBoundary({ children }: { children: ReactNode }) {
     if (ready && !entered && !isLogin) {
       void navigate({ to: "/login", replace: true });
     }
+
+    if (ready && entered && isLogin) {
+      void navigate({ to: "/", replace: true });
+    }
   }, [ready, entered, isLogin, navigate]);
 
-  if (!isLogin && (!ready || !entered)) return null;
+  if (!ready) return null;
+  if (!isLogin && !entered) return null;
+
   return children;
 }

@@ -1,9 +1,14 @@
+
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { ConfirmDelete } from "@/components/netschool/ConfirmDelete";
 import { DataTable, type Column } from "@/components/netschool/DataTable";
-import { EntityDialog, type FieldSpec, type FormValues } from "@/components/netschool/EntityDialog";
+import {
+  EntityDialog,
+  type FieldSpec,
+  type FormValues,
+} from "@/components/netschool/EntityDialog";
 import { PageHeader } from "@/components/netschool/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +25,7 @@ export function CrudPage<T extends { id: string; code?: string }>({
   extraContent,
   formFooter,
   formDescription,
+  readOnly = false,
 }: {
   table: TableName;
   label: string;
@@ -30,7 +36,11 @@ export function CrudPage<T extends { id: string; code?: string }>({
   searchKeys: (keyof T | string)[];
   extraContent?: ReactNode | undefined;
   formDescription?: string | undefined;
-  formFooter?: ((values: FormValues, setValue: (name: string, value: string) => void) => ReactNode) | undefined;
+  formFooter?: (
+    values: FormValues,
+    setValue: (name: string, value: string) => void
+  ) => ReactNode;
+  readOnly?: boolean;
 }) {
   const { data: rows = [], isLoading } = useRows<T>(table);
   const save = useSaveRow(table, label);
@@ -43,13 +53,15 @@ export function CrudPage<T extends { id: string; code?: string }>({
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
+
     if (!term) return rows;
+
     return rows.filter((row) =>
       searchKeys.some((key) =>
         String((row as any)[key] ?? "")
           .toLowerCase()
-          .includes(term),
-      ),
+          .includes(term)
+      )
     );
   }, [rows, search, searchKeys]);
 
@@ -59,14 +71,17 @@ export function CrudPage<T extends { id: string; code?: string }>({
         title={title}
         description={description}
         actions={
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setDialogOpen(true);
-            }}
-          >
-            <Plus className="size-4" /> Novo cadastro
-          </Button>
+          !readOnly ? (
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setDialogOpen(true);
+              }}
+            >
+              <Plus className="size-4" />
+              Novo cadastro
+            </Button>
+          ) : undefined
         }
       />
 
@@ -84,58 +99,73 @@ export function CrudPage<T extends { id: string; code?: string }>({
         columns={columns}
         rows={filtered}
         loading={isLoading}
-        actions={(row) => (
-          <div className="flex justify-end gap-1">
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Editar"
-              onClick={() => {
-                setEditing(row);
-                setDialogOpen(true);
-              }}
-            >
-              <Pencil className="size-4" />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Excluir"
-              className="text-destructive hover:text-destructive"
-              onClick={() => setDeleting(row)}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          </div>
-        )}
-      />
+        actions={
+          !readOnly
+            ? (row) => (
+                <div className="flex justify-end gap-1">
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label="Editar"
+                    onClick={() => {
+                      setEditing(row);
+                      setDialogOpen(true);
+                    }}
+                  >
+                    <Pencil className="size-4" />
+                  </Button>
 
-      <EntityDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title={editing ? `Editar ${label.toLowerCase()}` : `Novo ${label.toLowerCase()}`}
-        description={formDescription}
-        fields={fields}
-        record={editing as Record<string, unknown> | null}
-        submitting={save.isPending}
-        footerExtra={formFooter}
-        onSubmit={(values) =>
-          save.mutate(
-            { id: editing?.id, values },
-            { onSuccess: () => setDialogOpen(false) },
-          )
+                  <Button
+                    size="icon"
+                    variant="ghost"
+                    aria-label="Excluir"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => setDeleting(row)}
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              )
+            : undefined
         }
       />
 
-      <ConfirmDelete
-        open={deleting !== null}
-        onOpenChange={(open) => { if (!open) setDeleting(null); }}
-        itemLabel={deleting?.code}
-        onConfirm={() => {
-          if (deleting) remove.mutate(deleting.id);
-          setDeleting(null);
-        }}
-      />
+      {!readOnly && (
+        <>
+          <EntityDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            title={
+              editing
+                ? `Editar ${label.toLowerCase()}`
+                : `Novo ${label.toLowerCase()}`
+            }
+            description={formDescription}
+            fields={fields}
+            record={editing as Record<string, unknown> | null}
+            submitting={save.isPending}
+            footerExtra={formFooter}
+            onSubmit={(values) =>
+              save.mutate(
+                { id: editing?.id, values },
+                { onSuccess: () => setDialogOpen(false) }
+              )
+            }
+          />
+
+          <ConfirmDelete
+            open={deleting !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeleting(null);
+            }}
+            itemLabel={deleting?.code}
+            onConfirm={() => {
+              if (deleting) remove.mutate(deleting.id);
+              setDeleting(null);
+            }}
+          />
+        </>
+      )}
     </>
   );
 }

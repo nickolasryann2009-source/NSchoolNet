@@ -1,8 +1,9 @@
+
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole, Mail, Network } from "lucide-react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
-import { useDemoSession } from "@/components/netschool/DemoSession";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -10,24 +11,61 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Entrar — School Cables Connect" },
-      { name: "description", content: "Entrada demonstrativa do School Cables Connect para gestão da rede estruturada escolar." },
-      { property: "og:title", content: "Entrar — School Cables Connect" },
-      { property: "og:description", content: "School Cables Connect — Gestão da Rede Estruturada Escolar." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "description", content: "Acesso ao School Cables Connect." },
     ],
   }),
-  component: DemoLogin,
+  component: Login,
 });
 
-function DemoLogin() {
-  const { enter } = useDemoSession();
+function Login() {
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    enter();
-    void navigate({ to: "/", replace: true });
+    setErrorMessage("");
+    setLoading(true);
+
+    const formData = new FormData(event.currentTarget);
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error || !data.user) {
+        throw new Error("E-mail ou senha inválidos.");
+      }
+
+      const db = supabase as unknown as {
+        from: (table: string) => any;
+      };
+
+      const { data: roleData, error: roleError } = await db
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", data.user.id)
+        .maybeSingle();
+
+      if (roleError || !roleData || !["manager", "teacher"].includes(roleData.role)) {
+        await supabase.auth.signOut();
+        throw new Error("Acesso não autorizado. Procure o administrador.");
+      }
+
+      await navigate({ to: "/", replace: true });
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível entrar. Tente novamente."
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -36,7 +74,9 @@ function DemoLogin() {
         <div className="gradient-brand flex size-10 shrink-0 items-center justify-center rounded-lg text-primary-foreground">
           <Network className="size-5" aria-hidden="true" />
         </div>
-        <span className="font-display text-sm font-semibold text-foreground">School Cables Connect</span>
+        <span className="font-display text-sm font-semibold text-foreground">
+          School Cables Connect
+        </span>
       </header>
 
       <div className="flex flex-1 items-center justify-center px-6 py-10">
@@ -44,31 +84,77 @@ function DemoLogin() {
           <div className="gradient-brand mb-6 flex size-14 items-center justify-center rounded-lg text-primary-foreground">
             <Network className="size-7" aria-hidden="true" />
           </div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-primary">Gestão da Rede Estruturada Escolar</p>
-          <h1 id="login-title" className="font-display text-3xl font-bold leading-tight text-foreground">School Cables Connect</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Bem-vindo ao NetSchool.</p>
-          <form onSubmit={handleSubmit} noValidate autoComplete="off" className="mt-8 space-y-5">
+
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-primary">
+            Gestão da Rede Estruturada Escolar
+          </p>
+
+          <h1 id="login-title" className="font-display text-3xl font-bold leading-tight text-foreground">
+            School Cables Connect
+          </h1>
+
+          <p className="mt-3 text-sm text-muted-foreground">
+            Entre com sua conta autorizada.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div className="space-y-2">
-              <label htmlFor="demo-email" className="text-sm font-medium text-foreground">E-mail</label>
+              <label htmlFor="email" className="text-sm font-medium text-foreground">
+                E-mail
+              </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
-                <Input id="demo-email" name="demo-email" type="text" placeholder="Seu e-mail" autoComplete="off" className="h-11 bg-card pl-10" />
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="Seu e-mail"
+                  autoComplete="email"
+                  required
+                  className="h-11 bg-card pl-10"
+                />
               </div>
             </div>
+
             <div className="space-y-2">
-              <label htmlFor="demo-password" className="text-sm font-medium text-foreground">Senha</label>
+              <label htmlFor="password" className="text-sm font-medium text-foreground">
+                Senha
+              </label>
               <div className="relative">
                 <LockKeyhole className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
-                <Input id="demo-password" name="demo-password" type="password" placeholder="Sua senha" autoComplete="off" className="h-11 bg-card pl-10" />
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  placeholder="Sua senha"
+                  autoComplete="current-password"
+                  required
+                  className="h-11 bg-card pl-10"
+                />
               </div>
             </div>
-            <Button type="submit" className="h-11 w-full">Entrar<ArrowRight aria-hidden="true" /></Button>
+
+            {errorMessage && (
+              <p role="alert" className="text-sm text-destructive">
+                {errorMessage}
+              </p>
+            )}
+
+            <Button type="submit" disabled={loading} className="h-11 w-full">
+              {loading ? "Entrando..." : "Entrar"}
+              {!loading && <ArrowRight aria-hidden="true" />}
+            </Button>
           </form>
-          <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">Ambiente de demonstração</div>
+
+          <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
+            Acesso restrito a usuários autorizados
+          </div>
         </section>
       </div>
 
-      <footer className="px-6 py-6 text-center text-xs text-muted-foreground">NetSchool · Rede Estruturada Escolar</footer>
+      <footer className="px-6 py-6 text-center text-xs text-muted-foreground">
+        NetSchool · Rede Estruturada Escolar
+      </footer>
     </main>
   );
 }

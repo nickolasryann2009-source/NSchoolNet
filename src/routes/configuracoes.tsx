@@ -1,3 +1,4 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -8,6 +9,7 @@ import { DataTable, type Column } from "@/components/netschool/DataTable";
 import { EntityDialog } from "@/components/netschool/EntityDialog";
 import { PageHeader } from "@/components/netschool/PageHeader";
 import { Button } from "@/components/ui/button";
+import { useDemoSession } from "@/components/netschool/DemoSession";
 import { useDeleteRow, useRows, useSaveRow } from "@/lib/db";
 import {
   CABLE_CATEGORY_LABELS,
@@ -38,6 +40,9 @@ export const Route = createFileRoute("/configuracoes")({
 });
 
 function ConfiguracoesPage() {
+  const { role } = useDemoSession();
+  const isManager = role === "manager";
+
   const sectors = useRows<Sector>("sectors");
   const criteria = useRows<CertificationCriteria>("certification_criteria");
   const saveSector = useSaveRow("sectors", "Sala/setor");
@@ -90,22 +95,24 @@ function ConfiguracoesPage() {
       <section className="mb-10">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Salas / Setores</h2>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setEditingSector(null);
-              setSectorDialog(true);
-            }}
-          >
-            <Plus className="size-4" /> Nova sala/setor
-          </Button>
+          {isManager && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditingSector(null);
+                setSectorDialog(true);
+              }}
+            >
+              <Plus className="size-4" /> Nova sala/setor
+            </Button>
+          )}
         </div>
         <DataTable
           columns={sectorColumns}
           rows={sectors.data ?? []}
           loading={sectors.isLoading}
           emptyMessage="Nenhuma sala/setor cadastrada."
-          actions={(row) => (
+          actions={isManager ? (row) => (
             <div className="flex justify-end gap-1">
               <Button
                 size="icon"
@@ -128,22 +135,24 @@ function ConfiguracoesPage() {
                 <Trash2 className="size-4" />
               </Button>
             </div>
-          )}
+          ) : undefined}
         />
       </section>
 
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Critérios de certificação</h2>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setEditingCriteria(null);
-              setCriteriaDialog(true);
-            }}
-          >
-            <Plus className="size-4" /> Novo critério
-          </Button>
+          {isManager && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setEditingCriteria(null);
+                setCriteriaDialog(true);
+              }}
+            >
+              <Plus className="size-4" /> Novo critério
+            </Button>
+          )}
         </div>
         <p className="mb-3 text-sm text-muted-foreground">
           Os limites começam sem valor definido. Defina-os conforme a norma adotada pela equipe/professor:
@@ -154,7 +163,7 @@ function ConfiguracoesPage() {
           rows={criteria.data ?? []}
           loading={criteria.isLoading}
           emptyMessage="Nenhum critério configurado."
-          actions={(row) => (
+          actions={isManager ? (row) => (
             <div className="flex justify-end gap-1">
               <Button
                 size="icon"
@@ -177,80 +186,85 @@ function ConfiguracoesPage() {
                 <Trash2 className="size-4" />
               </Button>
             </div>
-          )}
+          ) : undefined}
         />
       </section>
 
-      <EntityDialog
-        open={sectorDialog}
-        onOpenChange={setSectorDialog}
-        title={editingSector ? "Editar sala/setor" : "Nova sala/setor"}
-        record={editingSector as Record<string, unknown> | null}
-        submitting={saveSector.isPending}
-        fields={[
-          { name: "code", label: "Código", required: true, placeholder: "S01" },
-          { name: "name", label: "Nome", required: true, placeholder: "Sala 01" },
-          { name: "block", label: "Bloco" },
-          { name: "floor", label: "Andar" },
-          { name: "notes", label: "Observações", type: "textarea" },
-        ]}
-        onSubmit={(values) =>
-          saveSector.mutate(
-            { id: editingSector?.id, values },
-            { onSuccess: () => setSectorDialog(false) },
-          )
-        }
-      />
+      {isManager && (
+        <>
+          <EntityDialog
+            open={sectorDialog}
+            onOpenChange={setSectorDialog}
+            title={editingSector ? "Editar sala/setor" : "Nova sala/setor"}
+            record={editingSector as Record<string, unknown> | null}
+            submitting={saveSector.isPending}
+            fields={[
+              { name: "code", label: "Código", required: true, placeholder: "S01" },
+              { name: "name", label: "Nome", required: true, placeholder: "Sala 01" },
+              { name: "block", label: "Bloco" },
+              { name: "floor", label: "Andar" },
+              { name: "notes", label: "Observações", type: "textarea" },
+            ]}
+            onSubmit={(values) =>
+              saveSector.mutate(
+                { id: editingSector?.id, values },
+                { onSuccess: () => setSectorDialog(false) },
+              )
+            }
+          />
 
-      <EntityDialog
-        open={criteriaDialog}
-        onOpenChange={setCriteriaDialog}
-        title={editingCriteria ? "Editar critério" : "Novo critério"}
-        description="Deixe em branco os limites que ainda não foram definidos pela equipe."
-        record={editingCriteria as unknown as Record<string, unknown> | null}
-        submitting={saveCriteria.isPending}
-        fields={[
-          { name: "category", label: "Categoria do cabo", type: "select", required: true, options: categoryOptions },
-          { name: "max_length_m", label: "Comprimento máximo (m)", type: "number" },
-          { name: "max_insertion_loss_db", label: "Perda de inserção máxima (dB)", type: "number" },
-          { name: "min_next_db", label: "NEXT mínimo (dB)", type: "number" },
-          { name: "require_wiremap_ok", label: "Exigir mapa de fios aprovado", type: "boolean" },
-          { name: "notes", label: "Observações", type: "textarea" },
-        ]}
-        onSubmit={(values) =>
-          saveCriteria.mutate(
-            {
-              id: editingCriteria?.id,
-              values: { ...values, require_wiremap_ok: values["require_wiremap_ok"] === true },
-            },
-            { onSuccess: () => setCriteriaDialog(false) },
-          )
-        }
-      />
+          <EntityDialog
+            open={criteriaDialog}
+            onOpenChange={setCriteriaDialog}
+            title={editingCriteria ? "Editar critério" : "Novo critério"}
+            description="Deixe em branco os limites que ainda não foram definidos pela equipe."
+            record={editingCriteria as unknown as Record<string, unknown> | null}
+            submitting={saveCriteria.isPending}
+            fields={[
+              { name: "category", label: "Categoria do cabo", type: "select", required: true, options: categoryOptions },
+              { name: "max_length_m", label: "Comprimento máximo (m)", type: "number" },
+              { name: "max_insertion_loss_db", label: "Perda de inserção máxima (dB)", type: "number" },
+              { name: "min_next_db", label: "NEXT mínimo (dB)", type: "number" },
+              { name: "require_wiremap_ok", label: "Exigir mapa de fios aprovado", type: "boolean" },
+              { name: "notes", label: "Observações", type: "textarea" },
+            ]}
+            onSubmit={(values) =>
+              saveCriteria.mutate(
+                {
+                  id: editingCriteria?.id,
+                  values: { ...values, require_wiremap_ok: values["require_wiremap_ok"] === true },
+                },
+                { onSuccess: () => setCriteriaDialog(false) },
+              )
+            }
+          />
 
-      <ConfirmDelete
-        open={deletingSector !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeletingSector(null);
-        }}
-        itemLabel={deletingSector?.code}
-        onConfirm={() => {
-          if (deletingSector) deleteSector.mutate(deletingSector.id);
-          setDeletingSector(null);
-        }}
-      />
+          <ConfirmDelete
+            open={deletingSector !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeletingSector(null);
+            }}
+            itemLabel={deletingSector?.code}
+            onConfirm={() => {
+              if (deletingSector) deleteSector.mutate(deletingSector.id);
+              setDeletingSector(null);
+            }}
+          />
 
-      <ConfirmDelete
-        open={deletingCriteria !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeletingCriteria(null);
-        }}
-        itemLabel={deletingCriteria ? CABLE_CATEGORY_LABELS[deletingCriteria.category] : undefined}
-        onConfirm={() => {
-          if (deletingCriteria) deleteCriteria.mutate(deletingCriteria.id);
-          setDeletingCriteria(null);
-        }}
-      />
+          <ConfirmDelete
+            open={deletingCriteria !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeletingCriteria(null);
+            }}
+            itemLabel={deletingCriteria ? CABLE_CATEGORY_LABELS[deletingCriteria.category] : undefined}
+            onConfirm={() => {
+              if (deletingCriteria) deleteCriteria.mutate(deletingCriteria.id);
+              setDeletingCriteria(null);
+            }}
+          />
+        </>
+      )}
     </AppShell>
   );
 }
+

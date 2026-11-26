@@ -1,3 +1,4 @@
+
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Cable,
@@ -28,7 +29,7 @@ const NAV = [
   { to: "/switches", label: "Switches", icon: RouterIcon },
   { to: "/certificacao", label: "Certificação", icon: ShieldCheck },
   { to: "/etiquetas", label: "Etiquetas", icon: Tag },
-  { to: "/configuracoes", label: "Configurações", icon: Settings },
+  { to: "/configuracoes", label: "Configurações", icon: Settings, managerOnly: true },
 ] as const;
 
 function Brand() {
@@ -45,12 +46,22 @@ function Brand() {
   );
 }
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({
+  onNavigate,
+  role,
+}: {
+  onNavigate?: () => void;
+  role: "manager" | "teacher" | null;
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const visibleNav = NAV.filter(
+    (item) => !("managerOnly" in item && item.managerOnly) || role === "manager"
+  );
 
   return (
     <nav className="flex flex-col gap-1 px-3 pb-6">
-      {NAV.map(({ to, label, icon: Icon }) => {
+      {visibleNav.map(({ to, label, icon: Icon }) => {
         const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
         return (
           <Link
@@ -75,13 +86,13 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const { leave } = useDemoSession();
+  const { leave, role } = useDemoSession();
   const navigate = useNavigate();
 
-  function handleLeave() {
-    leave();
+  async function handleLeave() {
+    await leave();
     setOpen(false);
-    void navigate({ to: "/login", replace: true });
+    await navigate({ to: "/login", replace: true });
   }
 
   return (
@@ -89,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-card lg:flex lg:flex-col">
         <Brand />
         <div className="overflow-y-auto">
-          <NavList />
+          <NavList role={role} />
         </div>
         <div className="mt-auto border-t border-border p-3">
           <Button variant="ghost" onClick={handleLeave} className="w-full justify-start text-muted-foreground">
@@ -105,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </SheetTrigger>
           <SheetContent side="left" className="w-72 p-0">
             <Brand />
-            <NavList onNavigate={() => setOpen(false)} />
+            <NavList role={role} onNavigate={() => setOpen(false)} />
           </SheetContent>
         </Sheet>
         <span className="font-display font-bold">NetSchool</span>

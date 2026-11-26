@@ -1,8 +1,10 @@
+
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AppShell } from "@/components/netschool/AppShell";
+import { useDemoSession } from "@/components/netschool/DemoSession";
 import { ConfirmDelete } from "@/components/netschool/ConfirmDelete";
 import { DataTable, type Column } from "@/components/netschool/DataTable";
 import { EntityDialog } from "@/components/netschool/EntityDialog";
@@ -48,11 +50,20 @@ interface CertRow extends Certification {
 }
 
 function CertificacaoPage() {
+  const { role } = useDemoSession();
+  const isManager = role === "manager";
+
   const { points } = usePointsData();
-  const { data: certifications = [], isLoading } = useRows<Certification>("certifications", {
-    descending: true,
-  });
-  const { data: criteria = [] } = useRows<CertificationCriteria>("certification_criteria");
+
+  const { data: certifications = [], isLoading } = useRows<Certification>(
+    "certifications",
+    { descending: true }
+  );
+
+  const { data: criteria = [] } = useRows<CertificationCriteria>(
+    "certification_criteria"
+  );
+
   const save = useSaveRow("certifications", "Teste de certificação");
   const remove = useDeleteRow("certifications", "Teste de certificação");
 
@@ -61,6 +72,7 @@ function CertificacaoPage() {
 
   const rows = useMemo<CertRow[]>(() => {
     const pointMap = new Map(points.map((point) => [point.id, point]));
+
     return certifications.map((cert) => ({
       ...cert,
       pointCode: pointMap.get(cert.point_id)?.code ?? "—",
@@ -69,22 +81,44 @@ function CertificacaoPage() {
   }, [certifications, points]);
 
   const columns: Column<CertRow>[] = [
-    { key: "pointCode", header: "Ponto", render: (row) => <span className="code-chip font-semibold">{row.pointCode}</span> },
+    {
+      key: "pointCode",
+      header: "Ponto",
+      render: (row) => (
+        <span className="code-chip font-semibold">{row.pointCode}</span>
+      ),
+    },
     { key: "tested_at", header: "Data do teste" },
-    { key: "technician", header: "Técnico", render: (row) => row.technician ?? "—" },
-    { key: "link_length_m", header: "Comprimento (m)", render: (row) => row.link_length_m ?? "—" },
+    {
+      key: "technician",
+      header: "Técnico",
+      render: (row) => row.technician ?? "—",
+    },
+    {
+      key: "link_length_m",
+      header: "Comprimento (m)",
+      render: (row) => row.link_length_m ?? "—",
+    },
     {
       key: "cable_category",
       header: "Categoria",
-      render: (row) => (row.cable_category ? CABLE_CATEGORY_LABELS[row.cable_category] : "—"),
+      render: (row) =>
+        row.cable_category
+          ? CABLE_CATEGORY_LABELS[row.cable_category]
+          : "—",
     },
     {
       key: "measures",
       header: "Medições",
       render: (row) => (
         <span className="text-muted-foreground">
-          Perda: {row.insertion_loss_db ?? "—"} dB · NEXT: {row.next_db ?? "—"} dB · Mapa:{" "}
-          {row.wiremap_ok === null ? "—" : row.wiremap_ok ? "OK" : "Falha"}
+          Perda: {row.insertion_loss_db ?? "—"} dB · NEXT:{" "}
+          {row.next_db ?? "—"} dB · Mapa:{" "}
+          {row.wiremap_ok === null
+            ? "—"
+            : row.wiremap_ok
+              ? "OK"
+              : "Falha"}
         </span>
       ),
     },
@@ -112,9 +146,15 @@ function CertificacaoPage() {
         title="Certificação"
         description="Cada teste é avaliado automaticamente contra os critérios configurados em Configurações. Todo o histórico é mantido."
         actions={
-          <Button onClick={() => setDialogOpen(true)} disabled={points.length === 0}>
-            <Plus className="size-4" /> Registrar teste
-          </Button>
+          isManager ? (
+            <Button
+              onClick={() => setDialogOpen(true)}
+              disabled={points.length === 0}
+            >
+              <Plus className="size-4" />
+              Registrar teste
+            </Button>
+          ) : undefined
         }
       />
 
@@ -129,72 +169,129 @@ function CertificacaoPage() {
         rows={rows}
         loading={isLoading}
         emptyMessage="Nenhum teste de certificação registrado."
-        actions={(row) => (
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label="Excluir"
-            className="text-destructive hover:text-destructive"
-            onClick={() => setDeleting(row)}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        )}
+        actions={
+          isManager
+            ? (row) => (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Excluir"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => setDeleting(row)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              )
+            : undefined
+        }
       />
 
-      <EntityDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title="Registrar teste de certificação"
-        description="O resultado PASS ou FAIL é calculado automaticamente a partir dos critérios configurados."
-        submitting={save.isPending}
-        fields={[
-          {
-            name: "point_id",
-            label: "Ponto de rede",
-            type: "select",
-            required: true,
-            options: points.map((point) => ({ value: point.id, label: point.code })),
-          },
-          { name: "tested_at", label: "Data do teste", type: "date", required: true },
-          { name: "technician", label: "Técnico/responsável" },
-          { name: "cable_category", label: "Categoria do cabo", type: "select", required: true, options: categoryOptions },
-          { name: "link_length_m", label: "Comprimento do enlace (m)", type: "number" },
-          { name: "insertion_loss_db", label: "Perda de inserção (dB)", type: "number" },
-          { name: "next_db", label: "NEXT (dB)", type: "number" },
-          { name: "wiremap_ok", label: "Mapa de fios aprovado", type: "boolean" },
-          { name: "notes", label: "Observações", type: "textarea" },
-        ]}
-        onSubmit={(values) => {
-          const category = values["cable_category"] as CableCategory;
-          const criterion = criteria.find((item) => item.category === category);
-          const { result, failed } = evaluateCertification(
-            {
-              link_length_m: (values["link_length_m"] as number | null) ?? null,
-              insertion_loss_db: (values["insertion_loss_db"] as number | null) ?? null,
-              next_db: (values["next_db"] as number | null) ?? null,
-              wiremap_ok: (values["wiremap_ok"] as boolean | null) ?? null,
-            },
-            criterion,
-          );
-          save.mutate(
-            { values: { ...values, result, failed_criteria: failed } },
-            { onSuccess: () => setDialogOpen(false) },
-          );
-        }}
-      />
+      {isManager && (
+        <>
+          <EntityDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            title="Registrar teste de certificação"
+            description="O resultado PASS ou FAIL é calculado automaticamente a partir dos critérios configurados."
+            submitting={save.isPending}
+            fields={[
+              {
+                name: "point_id",
+                label: "Ponto de rede",
+                type: "select",
+                required: true,
+                options: points.map((point) => ({
+                  value: point.id,
+                  label: point.code,
+                })),
+              },
+              {
+                name: "tested_at",
+                label: "Data do teste",
+                type: "date",
+                required: true,
+              },
+              { name: "technician", label: "Técnico/responsável" },
+              {
+                name: "cable_category",
+                label: "Categoria do cabo",
+                type: "select",
+                required: true,
+                options: categoryOptions,
+              },
+              {
+                name: "link_length_m",
+                label: "Comprimento do enlace (m)",
+                type: "number",
+              },
+              {
+                name: "insertion_loss_db",
+                label: "Perda de inserção (dB)",
+                type: "number",
+              },
+              {
+                name: "next_db",
+                label: "NEXT (dB)",
+                type: "number",
+              },
+              {
+                name: "wiremap_ok",
+                label: "Mapa de fios aprovado",
+                type: "boolean",
+              },
+              {
+                name: "notes",
+                label: "Observações",
+                type: "textarea",
+              },
+            ]}
+            onSubmit={(values) => {
+              const category = values["cable_category"] as CableCategory;
+              const criterion = criteria.find(
+                (item) => item.category === category
+              );
 
-      <ConfirmDelete
-        open={deleting !== null}
-        onOpenChange={(open) => {
-          if (!open) setDeleting(null);
-        }}
-        itemLabel={deleting?.pointCode}
-        onConfirm={() => {
-          if (deleting) remove.mutate(deleting.id);
-          setDeleting(null);
-        }}
-      />
+              const { result, failed } = evaluateCertification(
+                {
+                  link_length_m:
+                    (values["link_length_m"] as number | null) ?? null,
+                  insertion_loss_db:
+                    (values["insertion_loss_db"] as number | null) ?? null,
+                  next_db: (values["next_db"] as number | null) ?? null,
+                  wiremap_ok:
+                    (values["wiremap_ok"] as boolean | null) ?? null,
+                },
+                criterion
+              );
+
+              save.mutate(
+                {
+                  values: {
+                    ...values,
+                    result,
+                    failed_criteria: failed,
+                  },
+                },
+                {
+                  onSuccess: () => setDialogOpen(false),
+                }
+              );
+            }}
+          />
+
+          <ConfirmDelete
+            open={deleting !== null}
+            onOpenChange={(open) => {
+              if (!open) setDeleting(null);
+            }}
+            itemLabel={deleting?.pointCode}
+            onConfirm={() => {
+              if (deleting) remove.mutate(deleting.id);
+              setDeleting(null);
+            }}
+          />
+        </>
+      )}
     </AppShell>
   );
 }
