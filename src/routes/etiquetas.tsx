@@ -28,40 +28,94 @@ export const Route = createFileRoute("/etiquetas")({
   component: EtiquetasPage,
 });
 
+const LABEL_SIZES = [
+  { id: "70x37", label: "70 × 37 mm (3 por linha no A4)", width: 70, height: 37 },
+  { id: "63x38", label: "63,5 × 38,1 mm (Pimaco 6180)", width: 63.5, height: 38.1 },
+  { id: "50x25", label: "50 × 25 mm (compacta)", width: 50, height: 25 },
+  { id: "90x50", label: "90 × 50 mm (grande)", width: 90, height: 50 },
+] as const;
+
+const GAP_OPTIONS = [0, 2, 3, 5] as const;
+
 function EtiquetasPage() {
   const { points, isLoading } = usePointsData();
   const [selected, setSelected] = useState<string[]>([]);
   const [projectName, setProjectName] = useState("");
+  const [sizeId, setSizeId] = useState<string>(LABEL_SIZES[0].id);
+  const [gap, setGap] = useState<number>(3);
+
+  const size = LABEL_SIZES.find((item) => item.id === sizeId) ?? LABEL_SIZES[0];
+  const compact = size.height < 30;
 
   const toggle = (id: string) =>
     setSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
 
+  const allSelected = points.length > 0 && selected.length === points.length;
+  const toggleAll = () => setSelected(allSelected ? [] : points.map((point) => point.id));
+
   const labels = points.filter((point) => selected.includes(point.id));
+  const title = projectName.trim() || "NetSchool — Rede Estruturada";
 
   return (
     <AppShell>
       <div className="print:hidden">
         <PageHeader
           title="Etiquetas"
-          description="Selecione os pontos e gere uma folha de etiquetas pronta para impressão."
+          description="Selecione os pontos, confira a prévia e imprima somente as etiquetas escolhidas."
           actions={
             <Button onClick={() => window.print()} disabled={labels.length === 0}>
-              <Printer className="size-4" /> Imprimir seleção
+              <Printer className="size-4" /> Imprimir {labels.length > 0 ? `(${labels.length})` : "seleção"}
             </Button>
           }
         />
 
-        <div className="surface-card mb-4 p-4">
-          <Label htmlFor="project" className="mb-1.5 block">
-            Nome da escola/projeto exibido na etiqueta
-          </Label>
-          <Input
-            id="project"
-            value={projectName}
-            placeholder="Informe o nome da escola ou do projeto"
-            onChange={(event) => setProjectName(event.target.value)}
-            className="max-w-md"
-          />
+        <div className="surface-card mb-4 grid gap-4 p-4 sm:grid-cols-3">
+          <div className="sm:col-span-3">
+            <Label htmlFor="project" className="mb-1.5 block">
+              Nome da escola/projeto exibido na etiqueta
+            </Label>
+            <Input
+              id="project"
+              value={projectName}
+              placeholder="Informe o nome da escola ou do projeto"
+              onChange={(event) => setProjectName(event.target.value)}
+              className="max-w-md"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Label htmlFor="label-size" className="mb-1.5 block">
+              Tamanho da etiqueta
+            </Label>
+            <select
+              id="label-size"
+              value={sizeId}
+              onChange={(event) => setSizeId(event.target.value)}
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+            >
+              {LABEL_SIZES.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <Label htmlFor="label-gap" className="mb-1.5 block">
+              Espaçamento entre etiquetas
+            </Label>
+            <select
+              id="label-gap"
+              value={gap}
+              onChange={(event) => setGap(Number(event.target.value))}
+              className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus:ring-2 focus:ring-ring focus:outline-none"
+            >
+              {GAP_OPTIONS.map((value) => (
+                <option key={value} value={value}>
+                  {value === 0 ? "Sem espaço" : `${value} mm`}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="surface-card mb-6 divide-y divide-border">
@@ -72,48 +126,69 @@ function EtiquetasPage() {
               Cadastre pontos de rede para gerar etiquetas.
             </p>
           ) : (
-            points.map((point) => (
-              <label key={point.id} className="flex cursor-pointer items-center gap-3 p-3 text-sm">
-                <Checkbox checked={selected.includes(point.id)} onCheckedChange={() => toggle(point.id)} />
-                <span className="code-chip font-semibold">{point.code}</span>
-                <span className="text-muted-foreground">
-                  {point.sectorName} · {point.rackCode} · {point.panelCode}/{point.patch_panel_port ?? "—"} ·{" "}
-                  {point.categoryLabel}
-                </span>
+            <>
+              <label className="flex cursor-pointer items-center gap-3 bg-muted/50 p-3 text-sm font-medium">
+                <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
+                Selecionar todos ({selected.length}/{points.length})
               </label>
-            ))
+              {points.map((point) => (
+                <label key={point.id} className="flex cursor-pointer flex-wrap items-center gap-3 p-3 text-sm">
+                  <Checkbox checked={selected.includes(point.id)} onCheckedChange={() => toggle(point.id)} />
+                  <span className="code-chip font-semibold text-foreground">{point.code}</span>
+                  <span className="text-muted-foreground">
+                    {point.sectorName} · {point.rackCode} · {point.panelCode}/{point.patch_panel_port ?? "—"} ·{" "}
+                    {point.categoryLabel}
+                  </span>
+                </label>
+              ))}
+            </>
           )}
         </div>
+
+        {labels.length > 0 ? (
+          <h2 className="mb-3 text-lg font-semibold">
+            Prévia de impressão ({labels.length} etiqueta(s)) — tamanho real {size.width} × {size.height} mm
+          </h2>
+        ) : null}
       </div>
 
       {labels.length > 0 ? (
-        <section>
-          <h2 className="mb-3 text-lg font-semibold print:hidden">
-            Pré-visualização ({labels.length} etiqueta(s))
-          </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label="Etiquetas para impressão" className="print-area label-sheet overflow-x-auto rounded-lg border border-border p-[5mm]">
+          <div
+            className="grid justify-start"
+            style={{ gridTemplateColumns: `repeat(auto-fill, ${size.width}mm)`, gap: `${gap}mm` }}
+          >
             {labels.map((point) => (
-              <article key={point.id} className="rounded-lg border border-foreground/30 bg-card p-3">
-                <p className="truncate text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  {projectName || "NetSchool — Rede Estruturada"}
+              <article
+                key={point.id}
+                className="label-card flex flex-col overflow-hidden rounded-[1mm]"
+                style={{ width: `${size.width}mm`, height: `${size.height}mm`, padding: compact ? "1.5mm" : "2.5mm" }}
+              >
+                <p className="truncate font-semibold uppercase tracking-wide" style={{ fontSize: compact ? "5pt" : "6.5pt" }}>
+                  {title}
                 </p>
-                <p className="code-chip mt-1 text-lg font-bold text-foreground">{point.code}</p>
-                <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-foreground">
-                  <div>
-                    <dt className="text-muted-foreground">Rack</dt>
-                    <dd className="font-medium">{point.rackCode}</dd>
+                <p className="code-chip truncate font-bold leading-tight" style={{ fontSize: compact ? "10pt" : "14pt" }}>
+                  {point.code}
+                </p>
+                <dl
+                  className="mt-auto grid grid-cols-4 gap-x-[1.5mm] leading-tight"
+                  style={{ fontSize: compact ? "5pt" : "6.5pt" }}
+                >
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Rack</dt>
+                    <dd className="truncate font-semibold">{point.rackCode}</dd>
                   </div>
-                  <div>
-                    <dt className="text-muted-foreground">Patch panel</dt>
-                    <dd className="font-medium">{point.panelCode}</dd>
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Patch</dt>
+                    <dd className="truncate font-semibold">{point.panelCode}</dd>
                   </div>
-                  <div>
-                    <dt className="text-muted-foreground">Porta</dt>
-                    <dd className="font-medium">{point.patch_panel_port ?? "—"}</dd>
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Porta</dt>
+                    <dd className="truncate font-semibold">{point.patch_panel_port ?? "—"}</dd>
                   </div>
-                  <div>
-                    <dt className="text-muted-foreground">Categoria</dt>
-                    <dd className="font-medium">{point.categoryLabel}</dd>
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Cabo</dt>
+                    <dd className="truncate font-semibold">{point.categoryLabel}</dd>
                   </div>
                 </dl>
               </article>

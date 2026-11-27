@@ -17,6 +17,7 @@ import { useState, type ReactNode } from "react";
 
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/netschool/ThemeToggle";
 import { useDemoSession } from "@/components/netschool/DemoSession";
 import { cn } from "@/lib/utils";
 
@@ -96,20 +97,21 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-card lg:flex lg:flex-col">
+    <div className="min-h-screen bg-background print:min-h-0">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-border bg-card lg:flex lg:flex-col print:hidden">
         <Brand />
         <div className="overflow-y-auto">
           <NavList role={role} />
         </div>
-        <div className="mt-auto border-t border-border p-3">
+        <div className="mt-auto space-y-1 border-t border-border p-3">
+          <ThemeToggle showLabel className="w-full justify-start" />
           <Button variant="ghost" onClick={handleLeave} className="w-full justify-start text-muted-foreground">
             <LogOut /> Sair
           </Button>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-card/90 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border bg-card/90 px-4 py-3 backdrop-blur lg:hidden print:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger className="rounded-lg border border-border p-2 text-foreground" aria-label="Abrir menu">
             <Menu className="size-5" />
@@ -120,12 +122,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </SheetContent>
         </Sheet>
         <span className="font-display font-bold">NetSchool</span>
-        <Button variant="ghost" onClick={handleLeave} className="ml-auto text-muted-foreground">
+        <ThemeToggle className="ml-auto" />
+        <Button variant="ghost" onClick={handleLeave} className="text-muted-foreground">
           <LogOut /> Sair
         </Button>
       </header>
 
-      <main className="lg:pl-64">
+      <main className="lg:pl-64 print:p-0">
         <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</div>
       </main>
     </div>

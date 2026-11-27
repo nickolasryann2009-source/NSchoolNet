@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ThemeToggle } from "@/components/netschool/ThemeToggle";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -77,6 +78,7 @@ function Login() {
         <span className="font-display text-sm font-semibold text-foreground">
           School Cables Connect
         </span>
+        <ThemeToggle className="ml-auto" />
       </header>
 
       <div className="flex flex-1 items-center justify-center px-6 py-10">

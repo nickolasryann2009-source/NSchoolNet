@@ -113,38 +113,46 @@
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --background: oklch(0.17 0.03 258);
+  --foreground: oklch(0.95 0.01 245);
+  --card: oklch(0.22 0.035 258);
+  --card-foreground: oklch(0.95 0.01 245);
+  --popover: oklch(0.22 0.035 258);
+  --popover-foreground: oklch(0.95 0.01 245);
+  --primary: oklch(0.68 0.16 252);
+  --primary-foreground: oklch(0.16 0.03 258);
+  --secondary: oklch(0.28 0.04 258);
+  --secondary-foreground: oklch(0.92 0.02 245);
+  --muted: oklch(0.27 0.035 258);
+  --muted-foreground: oklch(0.74 0.035 250);
+  --accent: oklch(0.3 0.06 255);
+  --accent-foreground: oklch(0.94 0.02 245);
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.16 0.03 258);
+  --success: oklch(0.74 0.16 155);
+  --success-foreground: oklch(0.16 0.03 258);
+  --warning: oklch(0.8 0.14 75);
+  --warning-foreground: oklch(0.2 0.04 70);
+  --brand: oklch(0.72 0.14 245);
+  --brand-soft: oklch(0.3 0.07 255);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.68 0.16 252);
+  --chart-1: oklch(0.68 0.16 252);
+  --chart-2: oklch(0.74 0.16 155);
+  --chart-3: oklch(0.8 0.14 75);
+  --chart-4: oklch(0.7 0.18 300);
+  --chart-5: oklch(0.68 0.19 25);
+  --sidebar: oklch(0.22 0.035 258);
+  --sidebar-foreground: oklch(0.95 0.01 245);
+  --sidebar-primary: oklch(0.68 0.16 252);
+  --sidebar-primary-foreground: oklch(0.16 0.03 258);
+  --sidebar-accent: oklch(0.28 0.04 258);
+  --sidebar-accent-foreground: oklch(0.95 0.01 245);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.68 0.16 252);
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -12px oklch(0 0 0 / 0.5);
+  color-scheme: dark;
 }
 
 @layer base {
@@ -192,4 +200,77 @@
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
+}
+
+.dark {
+  --shadow-card: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px -12px oklch(0 0 0 / 0.5);
+  --gradient-brand: linear-gradient(135deg, oklch(0.5 0.16 258), oklch(0.6 0.15 232));
+}
+
+/* Gráficos: textos, eixos e caixas de detalhe seguem o tema. */
+.recharts-cartesian-axis-tick-value,
+.recharts-legend-item-text,
+.recharts-pie-label-text {
+  fill: var(--color-muted-foreground);
+}
+.recharts-legend-item-text {
+  color: var(--color-foreground) !important;
+}
+.recharts-default-tooltip {
+  background-color: var(--color-popover) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-popover-foreground);
+  border-radius: var(--radius-md);
+}
+.recharts-tooltip-cursor {
+  fill: var(--color-muted);
+}
+
+/* Etiquetas: sempre preto no branco, independentemente do tema. */
+:root {
+  --label-paper: oklch(1 0 0);
+  --label-ink: oklch(0 0 0);
+}
+
+@utility label-sheet {
+  background-color: var(--label-paper);
+  color: var(--label-ink);
+}
+
+@utility label-card {
+  background-color: var(--label-paper);
+  color: var(--label-ink);
+  border: 0.3mm solid var(--label-ink);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    background: var(--label-paper) !important;
+    color: var(--label-ink) !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
 }
