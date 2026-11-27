@@ -36,10 +36,10 @@ export function CrudPage<T extends { id: string; code?: string }>({
   searchKeys: (keyof T | string)[];
   extraContent?: ReactNode | undefined;
   formDescription?: string | undefined;
-  formFooter?: (
+  formFooter?: ((
     values: FormValues,
     setValue: (name: string, value: string) => void
-  ) => ReactNode;
+  ) => ReactNode) | undefined;
   readOnly?: boolean;
 }) {
   const { data: rows = [], isLoading } = useRows<T>(table);
