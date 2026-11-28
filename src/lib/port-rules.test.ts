@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { validatePointValues } from "./port-rules";
 
 const panels = [{ id: "pp1", code: "PP01", rack_id: "r1", port_count: 24 }, { id: "pp2", code: "PP02", rack_id: "r2", port_count: 24 }];

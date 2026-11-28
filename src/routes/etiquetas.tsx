@@ -85,7 +85,7 @@ function EtiquetasPage() {
                 className="label-card flex flex-col overflow-hidden"
                 style={labelStyle}
               >
-                <p className="truncate font-semibold uppercase tracking-wide" style={{ fontSize: compact ? "5pt" : "6.5pt", color: isColor ? "#1d4ed8" : "#000" }} style={{ fontSize: compact ? "5pt" : "6.5pt" }}>
+                <p className="truncate font-semibold uppercase tracking-wide" style={{ fontSize: compact ? "5pt" : "6.5pt", color: isColor ? "#1d4ed8" : "#000" }}>
                   {title}
                 </p>
                 <p className="code-chip truncate font-bold leading-tight" style={{ fontSize: compact ? "10pt" : "14pt" }}>
