@@ -58,7 +58,9 @@ export function EntityDialog({
   submitting,
   onSubmit,
   footerExtra,
+  validate,
 }: {
+  validate?: ((values: Record<string, unknown>) => Record<string, string>) | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -92,9 +94,11 @@ export function EntityDialog({
       if (field.type === "number" && raw !== "" && Number.isNaN(Number(raw)))
         nextErrors[field.name] = "Informe um número válido";
     }
+    const parsed = parseValues(fields, values);
+    if (Object.keys(nextErrors).length === 0 && validate) Object.assign(nextErrors, validate(parsed));
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
-    onSubmit(parseValues(fields, values));
+    onSubmit(parsed);
   }
 
   return (

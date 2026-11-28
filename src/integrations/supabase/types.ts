@@ -199,6 +199,7 @@ export type Database = {
           notes: string | null
           port_count: number
           rack_id: string | null
+          reserved_ports: number[]
           updated_at: string
         }
         Insert: {
@@ -210,6 +211,7 @@ export type Database = {
           notes?: string | null
           port_count?: number
           rack_id?: string | null
+          reserved_ports?: number[]
           updated_at?: string
         }
         Update: {
@@ -221,6 +223,7 @@ export type Database = {
           notes?: string | null
           port_count?: number
           rack_id?: string | null
+          reserved_ports?: number[]
           updated_at?: string
         }
         Relationships: [
@@ -309,6 +312,7 @@ export type Database = {
           notes: string | null
           port_count: number
           rack_id: string | null
+          reserved_ports: number[]
           updated_at: string
         }
         Insert: {
@@ -320,6 +324,7 @@ export type Database = {
           notes?: string | null
           port_count?: number
           rack_id?: string | null
+          reserved_ports?: number[]
           updated_at?: string
         }
         Update: {
@@ -331,6 +336,7 @@ export type Database = {
           notes?: string | null
           port_count?: number
           rack_id?: string | null
+          reserved_ports?: number[]
           updated_at?: string
         }
         Relationships: [

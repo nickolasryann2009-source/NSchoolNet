@@ -7,6 +7,7 @@ import type { Column } from "@/components/netschool/DataTable";
 import { useDemoSession } from "@/components/netschool/DemoSession";
 import { CABLE_CATEGORY_LABELS, type PatchPanel } from "@/lib/netschool";
 import { categoryOptions, refOptions } from "@/lib/netschool-options";
+import { PortPanel } from "@/components/netschool/PortPanel";
 import { usePointsData } from "@/lib/usePointsData";
 
 export const Route = createFileRoute("/patch-panels")({
@@ -30,7 +31,7 @@ function PatchPanelsPage() {
   const { role } = useDemoSession();
   const isManager = role === "manager";
 
-  const { racks, points } = usePointsData();
+  const { racks, points, panels } = usePointsData();
   const rackMap = new Map(racks.map((rack) => [rack.id, rack]));
 
   const columns: Column<PatchPanel>[] = [
@@ -103,6 +104,7 @@ function PatchPanelsPage() {
           },
           { name: "notes", label: "Observações", type: "textarea" },
         ]}
+        extraContent={<PortPanel kind="panel" equipments={panels} points={points} canEdit={isManager} />}
         readOnly={!isManager}
       />
     </AppShell>

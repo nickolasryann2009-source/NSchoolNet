@@ -26,7 +26,9 @@ export function CrudPage<T extends { id: string; code?: string }>({
   formFooter,
   formDescription,
   readOnly = false,
+  validate,
 }: {
+  validate?: ((values: Record<string, unknown>, editingId: string | undefined) => Record<string, string>) | undefined;
   table: TableName;
   label: string;
   title: string;
@@ -145,6 +147,7 @@ export function CrudPage<T extends { id: string; code?: string }>({
             record={editing as Record<string, unknown> | null}
             submitting={save.isPending}
             footerExtra={formFooter}
+            validate={validate ? (values) => validate(values, editing?.id) : undefined}
             onSubmit={(values) =>
               save.mutate(
                 { id: editing?.id, values },

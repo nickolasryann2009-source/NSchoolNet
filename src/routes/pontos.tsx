@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useDemoSession } from "@/components/netschool/DemoSession";
 import { buildPointCode, type NetworkPoint } from "@/lib/netschool";
 import { categoryOptions, refOptions } from "@/lib/netschool-options";
+import { validatePointValues } from "@/lib/port-rules";
 import { usePointsData, type EnrichedPoint } from "@/lib/usePointsData";
 
 export const Route = createFileRoute("/pontos")({
@@ -36,7 +37,7 @@ function PontosPage() {
   const { role } = useDemoSession();
   const isManager = role === "manager";
 
-  const { points, sectors, racks, panels, switches } = usePointsData();
+  const { points, rawPoints, sectors, racks, panels, switches } = usePointsData();
 
   const columns: Column<EnrichedPoint>[] = [
     {
@@ -107,6 +108,7 @@ function PontosPage() {
             label: "Patch panel",
             type: "select",
             options: refOptions(panels),
+            help: "Opcional — pode ser associado depois.",
           },
           {
             name: "patch_panel_port",
@@ -118,6 +120,7 @@ function PontosPage() {
             label: "Switch",
             type: "select",
             options: refOptions(switches),
+            help: "Opcional — pode ser associado depois.",
           },
           {
             name: "switch_port",
@@ -158,6 +161,9 @@ function PontosPage() {
                 </Button>
               )
             : undefined
+        }
+        validate={(values, editingId) =>
+          validatePointValues(values, { editingId, points: rawPoints, panels, switches })
         }
         readOnly={!isManager}
       />

@@ -46,6 +46,7 @@ export interface PatchPanel {
   name: string | null;
   rack_id: string | null;
   port_count: number;
+  reserved_ports?: number[];
   category: CableCategory | null;
   notes: string | null;
 }
@@ -56,6 +57,7 @@ export interface Switch {
   model: string | null;
   rack_id: string | null;
   port_count: number;
+  reserved_ports?: number[];
   management_ip: string | null;
   notes: string | null;
 }

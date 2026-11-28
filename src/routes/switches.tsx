@@ -7,6 +7,7 @@ import type { Column } from "@/components/netschool/DataTable";
 import { useDemoSession } from "@/components/netschool/DemoSession";
 import type { Switch } from "@/lib/netschool";
 import { refOptions } from "@/lib/netschool-options";
+import { PortPanel } from "@/components/netschool/PortPanel";
 import { usePointsData } from "@/lib/usePointsData";
 
 export const Route = createFileRoute("/switches")({
@@ -30,7 +31,7 @@ function SwitchesPage() {
   const { role } = useDemoSession();
   const isManager = role === "manager";
 
-  const { racks, points } = usePointsData();
+  const { racks, points, switches } = usePointsData();
   const rackMap = new Map(racks.map((rack) => [rack.id, rack]));
 
   const columns: Column<Switch>[] = [
@@ -124,6 +125,7 @@ function SwitchesPage() {
             type: "textarea",
           },
         ]}
+        extraContent={<PortPanel kind="switch" equipments={switches} points={points} canEdit={isManager} />}
         readOnly={!isManager}
       />
     </AppShell>

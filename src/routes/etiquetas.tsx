@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 
 import { AppShell } from "@/components/netschool/AppShell";
 import { PageHeader } from "@/components/netschool/PageHeader";
@@ -35,6 +36,9 @@ const LABEL_SIZES = [
   { id: "90x50", label: "90 × 50 mm (grande)", width: 90, height: 50 },
 ] as const;
 
+type PrintLayout = "sheet" | "single";
+type PrintColor = "color" | "bw";
+
 const GAP_OPTIONS = [0, 2, 3, 5] as const;
 
 function EtiquetasPage() {
@@ -43,6 +47,10 @@ function EtiquetasPage() {
   const [projectName, setProjectName] = useState("");
   const [sizeId, setSizeId] = useState<string>(LABEL_SIZES[0].id);
   const [gap, setGap] = useState<number>(3);
+  const [layout, setLayout] = useState<PrintLayout>("sheet");
+  const [colorMode, setColorMode] = useState<PrintColor>("color");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const size = LABEL_SIZES.find((item) => item.id === sizeId) ?? LABEL_SIZES[0];
   const compact = size.height < 30;
@@ -55,6 +63,57 @@ function EtiquetasPage() {
 
   const labels = points.filter((point) => selected.includes(point.id));
   const title = projectName.trim() || "NetSchool — Rede Estruturada";
+
+  const isColor = colorMode === "color";
+  const labelStyle: CSSProperties = {
+    width: `${size.width}mm`,
+    height: `${size.height}mm`,
+    padding: compact ? "1.5mm" : "2.5mm",
+    boxSizing: "border-box",
+    backgroundColor: "#fff",
+    color: "#000",
+    border: `0.3mm solid ${isColor ? "#1d4ed8" : "#000"}`,
+    borderLeft: isColor ? "2.5mm solid #1d4ed8" : "0.3mm solid #000",
+  };
+  const pageCss =
+    layout === "single"
+      ? `@page { size: ${size.width}mm ${size.height}mm; margin: 0; }`
+      : `@page { size: A4 portrait; margin: 8mm; }`;
+  const renderLabel = (point: (typeof labels)[number]) => (
+    <article
+                key={point.id}
+                className="label-card flex flex-col overflow-hidden"
+                style={labelStyle}
+              >
+                <p className="truncate font-semibold uppercase tracking-wide" style={{ fontSize: compact ? "5pt" : "6.5pt", color: isColor ? "#1d4ed8" : "#000" }} style={{ fontSize: compact ? "5pt" : "6.5pt" }}>
+                  {title}
+                </p>
+                <p className="code-chip truncate font-bold leading-tight" style={{ fontSize: compact ? "10pt" : "14pt" }}>
+                  {point.code}
+                </p>
+                <dl
+                  className="mt-auto grid grid-cols-4 gap-x-[1.5mm] leading-tight"
+                  style={{ fontSize: compact ? "5pt" : "6.5pt" }}
+                >
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Rack</dt>
+                    <dd className="truncate font-semibold">{point.rackCode}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Patch</dt>
+                    <dd className="truncate font-semibold">{point.panelCode}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Porta</dt>
+                    <dd className="truncate font-semibold">{point.patch_panel_port ?? "—"}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="opacity-70">Cabo</dt>
+                    <dd className="truncate font-semibold">{point.categoryLabel}</dd>
+                  </div>
+                </dl>
+              </article>
+  );
 
   return (
     <AppShell>
@@ -118,6 +177,31 @@ function EtiquetasPage() {
           </div>
         </div>
 
+        <div className="surface-card mb-4 grid gap-4 p-4 sm:grid-cols-2">
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium">Formato de impressão</legend>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant={layout === "sheet" ? "default" : "outline"} onClick={() => setLayout("sheet")}>
+                Folha A4 (várias por folha)
+              </Button>
+              <Button type="button" size="sm" variant={layout === "single" ? "default" : "outline"} onClick={() => setLayout("single")}>
+                Impressora de etiquetas (1 por página)
+              </Button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium">Cores</legend>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant={colorMode === "color" ? "default" : "outline"} onClick={() => setColorMode("color")}>
+                Colorida
+              </Button>
+              <Button type="button" size="sm" variant={colorMode === "bw" ? "default" : "outline"} onClick={() => setColorMode("bw")}>
+                Preto e branco
+              </Button>
+            </div>
+          </fieldset>
+        </div>
+
         <div className="surface-card mb-6 divide-y divide-border">
           {isLoading ? (
             <p className="p-4 text-sm text-muted-foreground">Carregando pontos...</p>
@@ -127,10 +211,18 @@ function EtiquetasPage() {
             </p>
           ) : (
             <>
-              <label className="flex cursor-pointer items-center gap-3 bg-muted/50 p-3 text-sm font-medium">
-                <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
-                Selecionar todos ({selected.length}/{points.length})
-              </label>
+              <div className="flex flex-wrap items-center gap-3 bg-muted/50 p-3 text-sm font-medium">
+                <label className="flex cursor-pointer items-center gap-3">
+                  <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
+                  Selecionar todos ({selected.length}/{points.length})
+                </label>
+                <Button type="button" size="sm" variant="outline" className="ml-auto" onClick={() => setSelected(points.map((p) => p.id))}>
+                  Marcar todas
+                </Button>
+                <Button type="button" size="sm" variant="outline" onClick={() => setSelected([])} disabled={selected.length === 0}>
+                  Desmarcar todas
+                </Button>
+              </div>
               {points.map((point) => (
                 <label key={point.id} className="flex cursor-pointer flex-wrap items-center gap-3 p-3 text-sm">
                   <Checkbox checked={selected.includes(point.id)} onCheckedChange={() => toggle(point.id)} />
@@ -153,49 +245,32 @@ function EtiquetasPage() {
       </div>
 
       {labels.length > 0 ? (
-        <section aria-label="Etiquetas para impressão" className="print-area label-sheet overflow-x-auto rounded-lg border border-border p-[5mm]">
-          <div
-            className="grid justify-start"
-            style={{ gridTemplateColumns: `repeat(auto-fill, ${size.width}mm)`, gap: `${gap}mm` }}
-          >
-            {labels.map((point) => (
-              <article
-                key={point.id}
-                className="label-card flex flex-col overflow-hidden rounded-[1mm]"
-                style={{ width: `${size.width}mm`, height: `${size.height}mm`, padding: compact ? "1.5mm" : "2.5mm" }}
-              >
-                <p className="truncate font-semibold uppercase tracking-wide" style={{ fontSize: compact ? "5pt" : "6.5pt" }}>
-                  {title}
-                </p>
-                <p className="code-chip truncate font-bold leading-tight" style={{ fontSize: compact ? "10pt" : "14pt" }}>
-                  {point.code}
-                </p>
-                <dl
-                  className="mt-auto grid grid-cols-4 gap-x-[1.5mm] leading-tight"
-                  style={{ fontSize: compact ? "5pt" : "6.5pt" }}
-                >
-                  <div className="min-w-0">
-                    <dt className="opacity-70">Rack</dt>
-                    <dd className="truncate font-semibold">{point.rackCode}</dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="opacity-70">Patch</dt>
-                    <dd className="truncate font-semibold">{point.panelCode}</dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="opacity-70">Porta</dt>
-                    <dd className="truncate font-semibold">{point.patch_panel_port ?? "—"}</dd>
-                  </div>
-                  <div className="min-w-0">
-                    <dt className="opacity-70">Cabo</dt>
-                    <dd className="truncate font-semibold">{point.categoryLabel}</dd>
-                  </div>
-                </dl>
-              </article>
-            ))}
+        <section aria-label="Prévia das etiquetas" className="label-sheet overflow-x-auto rounded-lg border border-border p-[5mm]">
+          <div className="grid justify-start" style={{ gridTemplateColumns: `repeat(auto-fill, ${size.width}mm)`, gap: `${gap}mm` }}>
+            {labels.map(renderLabel)}
           </div>
         </section>
       ) : null}
+
+      {mounted && labels.length > 0
+        ? createPortal(
+            <div className="ns-print-root">
+              <style>{pageCss}</style>
+              {layout === "sheet" ? (
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, ${size.width}mm)`, gap: `${gap}mm`, justifyContent: "start" }}>
+                  {labels.map(renderLabel)}
+                </div>
+              ) : (
+                labels.map((point, i) => (
+                  <div key={point.id} style={{ breakAfter: i < labels.length - 1 ? "page" : "auto", width: `${size.width}mm`, height: `${size.height}mm`, overflow: "hidden" }}>
+                    {renderLabel(point)}
+                  </div>
+                ))
+              )}
+            </div>,
+            document.body,
+          )
+        : null}
     </AppShell>
   );
 }

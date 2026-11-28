@@ -245,32 +245,23 @@
   page-break-inside: avoid;
 }
 
-@page {
-  size: A4;
-  margin: 10mm;
+.ns-print-root {
+  display: none;
 }
 
 @media print {
   html,
   body {
-    background: var(--label-paper) !important;
-    color: var(--label-ink) !important;
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  body * {
-    visibility: hidden;
+  body > *:not(.ns-print-root) {
+    display: none !important;
   }
-  .print-area,
-  .print-area * {
-    visibility: visible;
-  }
-  .print-area {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 100%;
-    padding: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
+  .ns-print-root {
+    display: block;
   }
 }

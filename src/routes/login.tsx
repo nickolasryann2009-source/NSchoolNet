@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/netschool/PasswordInput";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/netschool/ThemeToggle";
 
@@ -124,10 +125,9 @@ function Login() {
               </label>
               <div className="relative">
                 <LockKeyhole className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
-                <Input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   placeholder="Sua senha"
                   autoComplete="current-password"
                   required

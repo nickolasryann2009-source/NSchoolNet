@@ -42,7 +42,14 @@ export function useRows<T>(table: TableName, options?: { descending?: boolean })
 }
 
 function friendlyError(error: { message?: string; code?: string }) {
-  if (error.code === "23505" || error.message?.includes("duplicate key")) {
+  const msg = error.message ?? "";
+  if (msg.includes("patch_port_uniq")) return "Essa porta do patch panel já está ocupada por outro ponto.";
+  if (msg.includes("switch_port_uniq")) return "Essa porta do switch já está ocupada por outro ponto.";
+  const ns = msg.match(/NS_[A-Z_]+: (.*)/);
+  if (ns?.[1]) return ns[1];
+  if (msg.includes("ports_positive") || msg.includes("port_count_positive")) return "Números de porta devem ser a partir de 1.";
+  if (error.code === "42501" || msg.includes("row-level security")) return "Você não tem permissão para alterar este registro.";
+  if (error.code === "23505" || msg.includes("duplicate key")) {
     return "Já existe um registro com esse código.";
   }
   return error.message ?? "Erro inesperado ao salvar.";
