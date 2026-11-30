@@ -95,6 +95,10 @@ function EtiquetasPage() {
                   className="mt-auto grid grid-cols-4 gap-x-[1.5mm] leading-tight"
                   style={{ fontSize: compact ? "5pt" : "6.5pt" }}
                 >
+                  <div className="col-span-4 min-w-0">
+                    <dt className="sr-only">Sala/Setor</dt>
+                    <dd className="truncate">{point.sectorName}</dd>
+                  </div>
                   <div className="min-w-0">
                     <dt className="opacity-70">Rack</dt>
                     <dd className="truncate font-semibold">{point.rackCode}</dd>

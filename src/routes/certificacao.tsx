@@ -129,7 +129,7 @@ function CertificacaoPage() {
         <div>
           <ResultBadge result={row.result} />
           {row.failed_criteria?.length > 0 ? (
-            <ul className="mt-1 list-disc pl-4 text-xs text-destructive">
+            <ul className={`mt-1 list-disc pl-4 text-xs ${row.result === "FAIL" ? "text-destructive" : "text-muted-foreground"}`}>
               {row.failed_criteria.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -192,7 +192,7 @@ function CertificacaoPage() {
             open={dialogOpen}
             onOpenChange={setDialogOpen}
             title="Registrar teste de certificação"
-            description="O resultado PASS ou FAIL é calculado automaticamente a partir dos critérios configurados."
+            description="O resultado (PASS, FAIL ou PENDENTE) é calculado automaticamente: limites não configurados ou medições ausentes deixam o teste PENDENTE. Cada teste fica no histórico."
             submitting={save.isPending}
             fields={[
               {
@@ -251,7 +251,8 @@ function CertificacaoPage() {
                 (item) => item.category === category
               );
 
-              const { result, failed } = evaluateCertification(
+              const point = points.find((item) => item.id === values["point_id"]);
+              const { result, failed, pending } = evaluateCertification(
                 {
                   link_length_m:
                     (values["link_length_m"] as number | null) ?? null,
@@ -261,7 +262,9 @@ function CertificacaoPage() {
                   wiremap_ok:
                     (values["wiremap_ok"] as boolean | null) ?? null,
                 },
-                criterion
+                criterion,
+                point?.cable_category ?? null,
+                category
               );
 
               save.mutate(
@@ -269,7 +272,7 @@ function CertificacaoPage() {
                   values: {
                     ...values,
                     result,
-                    failed_criteria: failed,
+                    failed_criteria: [...failed, ...pending.map((item) => `Pendente: ${item}`)],
                   },
                 },
                 {

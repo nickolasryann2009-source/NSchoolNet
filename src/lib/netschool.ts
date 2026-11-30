@@ -111,47 +111,45 @@ export interface CertificationInput {
 
 /**
  * Validação automática do teste de certificação.
- * Os limites NÃO são fixos no código: vêm da tabela de critérios configuráveis.
- * Um critério sem limite definido é ignorado na avaliação.
+ * Limites vêm da tabela de critérios configuráveis (nunca fixos no código).
+ * FAIL: algum critério reprovado. PENDENTE: limite não configurado ou medição ausente.
+ * PASS: somente quando todos os critérios estão configurados, medidos e aprovados.
  */
 export function evaluateCertification(
   input: CertificationInput,
   criteria: CertificationCriteria | undefined,
-): { result: CertResult; failed: string[] } {
-  if (!criteria) {
-    return {
-      result: "PENDENTE",
-      failed: ["Nenhum critério configurado para esta categoria de cabo"],
-    };
-  }
-
+  pointCategory?: CableCategory | null,
+  testedCategory?: CableCategory | null,
+): { result: CertResult; failed: string[]; pending: string[] } {
   const failed: string[] = [];
-
-  if (criteria.max_length_m != null) {
-    if (input.link_length_m == null) failed.push("Comprimento do enlace não informado");
+  const pending: string[] = [];
+  if (pointCategory && testedCategory && pointCategory !== testedCategory)
+    failed.push(`Categoria testada (${CABLE_CATEGORY_LABELS[testedCategory]}) diferente da cadastrada no ponto (${CABLE_CATEGORY_LABELS[pointCategory]})`);
+  if (!criteria) {
+    pending.push("Nenhum critério configurado para esta categoria de cabo");
+  } else {
+    if (criteria.max_length_m == null) pending.push("Limite de comprimento não configurado");
+    else if (input.link_length_m == null) pending.push("Comprimento do enlace não informado");
     else if (input.link_length_m > criteria.max_length_m)
       failed.push(`Comprimento ${input.link_length_m} m acima do limite ${criteria.max_length_m} m`);
-  }
 
-  if (criteria.max_insertion_loss_db != null) {
-    if (input.insertion_loss_db == null) failed.push("Perda de inserção não informada");
+    if (criteria.max_insertion_loss_db == null) pending.push("Limite de perda de inserção não configurado");
+    else if (input.insertion_loss_db == null) pending.push("Perda de inserção não informada");
     else if (input.insertion_loss_db > criteria.max_insertion_loss_db)
-      failed.push(
-        `Perda de inserção ${input.insertion_loss_db} dB acima do limite ${criteria.max_insertion_loss_db} dB`,
-      );
-  }
+      failed.push(`Perda de inserção ${input.insertion_loss_db} dB acima do limite ${criteria.max_insertion_loss_db} dB`);
 
-  if (criteria.min_next_db != null) {
-    if (input.next_db == null) failed.push("NEXT não informado");
+    if (criteria.min_next_db == null) pending.push("Limite de NEXT não configurado");
+    else if (input.next_db == null) pending.push("NEXT não informado");
     else if (input.next_db < criteria.min_next_db)
       failed.push(`NEXT ${input.next_db} dB abaixo do mínimo ${criteria.min_next_db} dB`);
-  }
 
-  if (criteria.require_wiremap_ok && input.wiremap_ok !== true) {
-    failed.push("Mapa de fios reprovado ou não informado");
+    if (criteria.require_wiremap_ok) {
+      if (input.wiremap_ok == null) pending.push("Mapa de fios não informado");
+      else if (input.wiremap_ok !== true) failed.push("Mapa de fios reprovado");
+    }
   }
-
-  return { result: failed.length === 0 ? "PASS" : "FAIL", failed };
+  const result: CertResult = failed.length > 0 ? "FAIL" : pending.length > 0 ? "PENDENTE" : "PASS";
+  return { result, failed, pending };
 }
 
 /** Nomenclatura padronizada: R01-PP01-P12 */

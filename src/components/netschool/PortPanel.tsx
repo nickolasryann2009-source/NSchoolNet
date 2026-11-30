@@ -1,4 +1,3 @@
-import { Box, Square } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -24,6 +23,42 @@ const STATUS_CLASS: Record<PortStatus, string> = {
   reserved: "bg-warning text-warning-foreground",
 };
 
+type PointInfo = PortPoint & {
+  sectorName?: string;
+  description?: string | null;
+  rackCode?: string;
+  panelCode?: string;
+  switchCode?: string;
+  categoryLabel?: string;
+};
+
+function PointDetails({ point, equipment, port, kind }: { point: PointInfo; equipment: string; port: number; kind: "panel" | "switch" }) {
+  const other =
+    kind === "panel"
+      ? point.switch_id ? `${point.switchCode ?? "Switch"} / porta ${point.switch_port ?? "—"}` : "Sem switch associado"
+      : point.patch_panel_id ? `${point.panelCode ?? "Patch panel"} / porta ${point.patch_panel_port ?? "—"}` : "Sem patch panel associado";
+  const items: [string, string][] = [
+    ["Ponto de rede", point.code],
+    ["Sala / Setor", point.sectorName ?? "—"],
+    ["Rack", point.rackCode ?? "—"],
+    [kind === "panel" ? "Patch panel" : "Switch", equipment],
+    ["Porta", String(port)],
+    [kind === "panel" ? "Conectado ao switch" : "Conectado ao patch panel", other],
+    ["Categoria do cabo", point.categoryLabel ?? "—"],
+  ];
+  return (
+    <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+      {items.map(([k, v]) => (
+        <div key={k} className="min-w-0">
+          <dt className="text-xs text-muted-foreground">{k}</dt>
+          <dd className="truncate font-medium">{v}</dd>
+        </div>
+      ))}
+      {point.description ? <p className="text-muted-foreground sm:col-span-2">{point.description}</p> : null}
+    </dl>
+  );
+}
+
 export function PortPanel({
   kind,
   equipments,
@@ -32,12 +67,11 @@ export function PortPanel({
 }: {
   kind: "panel" | "switch";
   equipments: Equipment[];
-  points: (PortPoint & { sectorName?: string; description?: string | null })[];
+  points: PointInfo[];
   canEdit: boolean;
 }) {
   const [selectedId, setSelectedId] = useState<string>("");
   const [port, setPort] = useState<number | null>(null);
-  const [view3d, setView3d] = useState(false);
   const save = useSaveRow(kind === "panel" ? "patch_panels" : "switches", "Equipamento");
 
   const eq = equipments.find((e) => e.id === selectedId) ?? equipments[0];
@@ -88,10 +122,6 @@ export function PortPanel({
             ))}
           </select>
         </div>
-        <Button variant="outline" size="sm" onClick={() => setView3d((v) => !v)}>
-          {view3d ? <Square className="size-4" /> : <Box className="size-4" />}
-          {view3d ? "Vista frontal 2D" : "Vista 3D"}
-        </Button>
         <div className="ml-auto flex flex-wrap gap-3 text-xs">
           {(Object.keys(STATUS_LABEL) as PortStatus[]).map((s) => (
             <span key={s} className="flex items-center gap-1.5">
@@ -102,14 +132,8 @@ export function PortPanel({
         </div>
       </div>
 
-      <div className="overflow-x-auto pb-2" style={{ perspective: "900px" }}>
-        <div
-          className="inline-block min-w-full rounded-lg border-2 border-border bg-muted p-3 transition-transform duration-500"
-          style={{
-            transform: view3d ? "rotateX(22deg) rotateY(-12deg)" : "none",
-            boxShadow: view3d ? "0 18px 0 -4px var(--color-border), 0 30px 40px -20px oklch(0 0 0 / 0.4)" : undefined,
-          }}
-        >
+      <div className="overflow-x-auto pb-2">
+        <div className="inline-block min-w-full rounded-lg border-2 border-border bg-muted p-3">
           <div className="mb-2 flex items-center justify-between font-mono text-xs text-muted-foreground">
             <span className="font-semibold text-foreground">{eq.code}</span>
             <span>{kind === "panel" ? "PATCH PANEL" : "SWITCH"} · {eq.port_count}p</span>
@@ -148,10 +172,7 @@ export function PortPanel({
             Porta {port} — {STATUS_LABEL[info.status]}
           </p>
           {info.point ? (
-            <p className="mt-1 text-muted-foreground">
-              Ponto <span className="code-chip font-semibold text-foreground">{info.point.code}</span>
-              {"sectorName" in info.point ? ` · ${(info.point as { sectorName?: string }).sectorName}` : ""}
-            </p>
+            <PointDetails point={info.point as PointInfo} equipment={eq.code} port={port} kind={kind} />
           ) : (
             <p className="mt-1 text-muted-foreground">Nenhum ponto de rede associado.</p>
           )}

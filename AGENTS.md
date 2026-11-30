@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Keep demonstration entry state in a browser-only provider with a sessionStorage flag; it is presentation navigation, never authentication, and must not modify data operations or store credentials.
+- Certification result is computed by evaluateCertification: FAIL beats PENDENTE beats PASS; an unconfigured limit or missing measurement is PENDENTE, never approved (user rule: no invented/assumed limits).
+- Uniqueness of codes (case-insensitive) and switch management IP is enforced by DB unique indexes; UI maps them to friendly messages in src/lib/db.ts.
