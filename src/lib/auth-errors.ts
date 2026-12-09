@@ -63,15 +63,21 @@ export function signupErrorMessage(error: unknown): string {
     code === "email_provider_disabled" ||
     /email.*(provider|signups?).*(disabled|not enabled)/i.test(message)
   ) {
-    return "O cadastro por e-mail está desativado no Supabase. Ative em Authentication → Providers → Email.";
+    return "O cadastro por e-mail está desativado no momento. Avise o administrador.";
   }
 
   if (code === "signup_disabled" || /signups?.*disabled/i.test(message)) {
-    return "O cadastro de novos usuários está desativado no Supabase.";
+    return "O cadastro de novos usuários está desativado no momento.";
+  }
+
+  // Não deveria ocorrer no fluxo via admin.createUser (email_confirm: true),
+  // mas fica como proteção caso a configuração do projeto mude.
+  if (code === "email_not_confirmed" || /email not confirmed/i.test(message)) {
+    return "A conta foi criada, mas ainda precisa ser ativada. Avise o administrador.";
   }
 
   if (/error sending confirmation email|smtp|confirmation email/i.test(message)) {
-    return "Não foi possível enviar o e-mail de confirmação. Desative “Confirm email” no Supabase ou configure um SMTP próprio.";
+    return "Não foi possível concluir o cadastro agora. Tente novamente em instantes.";
   }
 
   if (/database error saving new user|error creating user/i.test(message)) {
