@@ -8,7 +8,7 @@ type SignupInput = { name: string; email: string; password: string; confirm: str
 export type SignupResult = { ok: true } | { ok: false; message: string };
 
 const MISSING_SERVER_CONFIG =
-  "Cadastro indisponível no momento. Avise o administrador.";
+  "Não foi possível concluir o cadastro agora. Tente novamente em instantes.";
 
 function serverConfig() {
   return {

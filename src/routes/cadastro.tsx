@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authErrorLog, signupErrorMessage } from "@/lib/auth-errors";
 import { validateSignup } from "@/lib/auth-rules";
-import { createAccount } from "@/lib/signup.functions";
 
 export const Route = createFileRoute("/cadastro")({
   head: () => ({ meta: [{ title: "Criar conta — School Cables Connect" }, { name: "description", content: "Cadastro de usuário." }] }),
@@ -25,8 +24,8 @@ function Cadastro() {
     setError("");
     const f = new FormData(event.currentTarget);
     const v = {
-      name: String(f.get("name") ?? ""),
-      email: String(f.get("email") ?? "").trim(),
+      name: String(f.get("name") ?? "").trim(),
+      email: String(f.get("email") ?? "").trim().toLowerCase(),
       password: String(f.get("password") ?? ""),
       confirm: String(f.get("confirm") ?? ""),
     };
@@ -34,17 +33,34 @@ function Cadastro() {
     if (problem) return setError(problem);
     setLoading(true);
     try {
-      const result = await createAccount({ data: v });
-      if (!result.ok) {
-        console.warn("[cadastro] cadastro recusado:", result.message);
-        return setError(result.message);
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email: v.email,
+        password: v.password,
+        options: {
+          data: { full_name: v.name, name: v.name },
+        },
+      });
+
+      if (signUpError) {
+        console.warn("[cadastro] cadastro recusado:", authErrorLog(signUpError));
+        return setError(signupErrorMessage(signUpError));
       }
-      // A conta já nasce ativa; nenhuma sessão deve permanecer aberta após o cadastro.
-      try {
-        await supabase.auth.signOut();
-      } catch (signOutError) {
-        console.warn("[cadastro] não foi possível encerrar a sessão:", authErrorLog(signOutError));
+
+      // Supabase pode retornar usuário "obfuscado" quando o e-mail já existe.
+      if (data.user && Array.isArray((data.user as any).identities) && (data.user as any).identities.length === 0) {
+        return setError("Este e-mail já está cadastrado. Tente entrar ou recuperar a senha.");
       }
+
+      // O cargo padrão (visualizador) é atribuído no backend (gatilho no banco).
+      // Nenhuma sessão deve permanecer aberta após o cadastro.
+      if (data.session) {
+        try {
+          await supabase.auth.signOut();
+        } catch (signOutError) {
+          console.warn("[cadastro] não foi possível encerrar a sessão:", authErrorLog(signOutError));
+        }
+      }
+
       await navigate({ to: "/login", replace: true, search: { contaCriada: true } });
     } catch (error) {
       console.error("[cadastro] falha inesperada ao criar a conta:", authErrorLog(error), error);
