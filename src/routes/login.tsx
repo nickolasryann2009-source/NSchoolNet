@@ -8,7 +8,11 @@ import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/netschool/PasswordInput";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/netschool/ThemeToggle";
-import { authErrorLog, loginErrorMessage } from "@/lib/auth-errors";
+import {
+  authErrorLog,
+  loginErrorMessage,
+  resendConfirmationErrorMessage,
+} from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { contaCriada?: boolean } =>
@@ -29,15 +33,47 @@ function Login() {
   const { contaCriada } = Route.useSearch();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [lastEmail, setLastEmail] = useState("");
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
+  const [resendError, setResendError] = useState("");
+
+  async function handleResendConfirmation() {
+    if (!lastEmail) return;
+    setResendState("sending");
+    setResendError("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: lastEmail,
+        options: { emailRedirectTo: `${window.location.origin}/login` },
+      });
+      if (error) {
+        console.warn("[login] reenvio de confirmação recusado:", authErrorLog(error));
+        setResendState("idle");
+        setResendError(resendConfirmationErrorMessage(error));
+        return;
+      }
+      setResendState("sent");
+    } catch (error) {
+      console.error("[login] falha inesperada ao reenviar confirmação:", authErrorLog(error));
+      setResendState("idle");
+      setResendError(resendConfirmationErrorMessage(error));
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage("");
+    setNeedsConfirmation(false);
+    setResendState("idle");
+    setResendError("");
     setLoading(true);
 
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim();
     const password = String(formData.get("password") ?? "");
+    setLastEmail(email);
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -84,6 +120,11 @@ function Login() {
       await navigate({ to: "/", replace: true });
     } catch (error) {
       console.error("[login] falha ao entrar:", authErrorLog(error), error);
+      const code = (error as { code?: string } | null)?.code;
+      const message = (error as { message?: string } | null)?.message ?? "";
+      setNeedsConfirmation(
+        code === "email_not_confirmed" || /email not confirmed/i.test(message),
+      );
       setErrorMessage(loginErrorMessage(error));
     } finally {
       setLoading(false);
@@ -122,7 +163,7 @@ function Login() {
 
           {contaCriada && (
             <p role="status" className="mt-4 rounded-md border border-border bg-card px-3 py-2 text-sm text-success">
-              Conta criada! Faça login.
+              Conta criada! Entre com seu e-mail e senha.
             </p>
           )}
 
@@ -166,6 +207,36 @@ function Login() {
               <p role="alert" className="text-sm text-destructive">
                 {errorMessage}
               </p>
+            )}
+
+            {needsConfirmation && (
+              <div className="rounded-md border border-border bg-card px-3 py-3">
+                {resendState === "sent" ? (
+                  <p role="status" className="text-sm text-success">
+                    E-mail de confirmação reenviado. Verifique também a caixa de spam.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      Não recebeu o e-mail? Reenvie a confirmação para {lastEmail}.
+                    </p>
+                    {resendError && (
+                      <p role="alert" className="mt-2 text-sm text-destructive">
+                        {resendError}
+                      </p>
+                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mt-2 h-9 w-full"
+                      disabled={resendState === "sending"}
+                      onClick={() => void handleResendConfirmation()}
+                    >
+                      {resendState === "sending" ? "Reenviando..." : "Reenviar confirmação"}
+                    </Button>
+                  </>
+                )}
+              </div>
             )}
 
             <Button type="submit" disabled={loading} className="h-11 w-full">
