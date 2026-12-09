@@ -10,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/netschool/ThemeToggle";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { contaCriada?: boolean } =>
+    search["contaCriada"] === true || search["contaCriada"] === "true" || search["contaCriada"] === "1"
+      ? { contaCriada: true }
+      : {},
   head: () => ({
     meta: [
       { title: "Entrar — School Cables Connect" },
@@ -21,6 +25,7 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const navigate = useNavigate();
+  const { contaCriada } = Route.useSearch();
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -109,6 +114,12 @@ function Login() {
           <p className="mt-3 text-sm text-muted-foreground">
             Entre com sua conta autorizada.
           </p>
+
+          {contaCriada && (
+            <p role="status" className="mt-4 rounded-md border border-border bg-card px-3 py-2 text-sm text-success">
+              Conta criada! Faça login.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div className="space-y-2">
