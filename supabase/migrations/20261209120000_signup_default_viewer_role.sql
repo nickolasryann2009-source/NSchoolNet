@@ -35,6 +35,12 @@ create table if not exists public.profiles (
   updated_at timestamptz not null default now()
 );
 
+-- Se a tabela já existia com outro formato, completa apenas o que falta.
+alter table public.profiles add column if not exists full_name text;
+alter table public.profiles add column if not exists status text not null default 'active';
+alter table public.profiles add column if not exists created_at timestamptz not null default now();
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+
 alter table public.profiles enable row level security;
 
 do $$
@@ -146,3 +152,18 @@ drop trigger if exists zz_netschool_default_viewer_role on auth.users;
 create trigger zz_netschool_default_viewer_role
   after insert on auth.users
   for each row execute function public.netschool_default_viewer_role();
+
+-- 4) Preenche o perfil das contas que já existiam (só cria o que falta, não apaga nada).
+insert into public.profiles (id, full_name)
+select u.id, nullif(trim(u.raw_user_meta_data ->> 'full_name'), '')
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id);
+
+-- 5) Opcional: dar acesso de visualização a contas antigas que ficaram sem papel.
+--    Descomente as 5 linhas abaixo APENAS se quiser liberar o login dessas contas.
+-- insert into public.user_roles (user_id, role)
+-- select u.id, 'teacher'
+-- from auth.users u
+-- where u.email_confirmed_at is not null
+--   and not exists (select 1 from public.user_roles r where r.user_id = u.id);
+

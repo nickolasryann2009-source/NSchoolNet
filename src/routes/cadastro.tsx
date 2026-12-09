@@ -6,6 +6,7 @@ import { AuthLayout, Field } from "@/components/netschool/AuthLayout";
 import { PasswordInput } from "@/components/netschool/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { authErrorLog, signupErrorMessage } from "@/lib/auth-errors";
 import { validateSignup } from "@/lib/auth-rules";
 import { createAccount } from "@/lib/signup.functions";
 
@@ -34,12 +35,20 @@ function Cadastro() {
     setLoading(true);
     try {
       const result = await createAccount({ data: v });
-      if (!result.ok) return setError(result.message);
+      if (!result.ok) {
+        console.warn("[cadastro] cadastro recusado:", result.message);
+        return setError(result.message);
+      }
       // A conta já nasce ativa; nenhuma sessão deve permanecer aberta após o cadastro.
-      await supabase.auth.signOut();
+      try {
+        await supabase.auth.signOut();
+      } catch (signOutError) {
+        console.warn("[cadastro] não foi possível encerrar a sessão:", authErrorLog(signOutError));
+      }
       await navigate({ to: "/login", replace: true, search: { contaCriada: true } });
-    } catch {
-      setError("Não foi possível criar a conta. Tente novamente.");
+    } catch (error) {
+      console.error("[cadastro] falha inesperada ao criar a conta:", authErrorLog(error), error);
+      setError(signupErrorMessage(error));
     } finally {
       setLoading(false);
     }

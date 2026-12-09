@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/netschool/PasswordInput";
 import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/netschool/ThemeToggle";
+import { authErrorLog, loginErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { contaCriada?: boolean } =>
@@ -45,7 +46,8 @@ function Login() {
       });
 
       if (error || !data.user) {
-        throw new Error("E-mail ou senha inválidos.");
+        console.error("[login] signInWithPassword falhou:", authErrorLog(error));
+        throw error ?? new Error("E-mail ou senha inválidos.");
       }
 
       const db = supabase as unknown as {
@@ -59,15 +61,21 @@ function Login() {
         .maybeSingle();
 
       if (roleError || !roleData || !["manager", "teacher"].includes(roleData.role)) {
+        if (roleError) {
+          console.error("[login] não foi possível ler o papel do usuário:", authErrorLog(roleError));
+        }
         await supabase.auth.signOut();
         throw new Error("Acesso não autorizado. Procure o administrador.");
       }
 
-      const { data: profile } = await db
+      const { data: profile, error: profileError } = await db
         .from("profiles")
         .select("status")
         .eq("id", data.user.id)
         .maybeSingle();
+      if (profileError) {
+        console.warn("[login] não foi possível ler o perfil do usuário:", authErrorLog(profileError));
+      }
       if (profile?.status === "blocked") {
         await supabase.auth.signOut();
         throw new Error("Conta bloqueada. Procure o administrador.");
@@ -75,11 +83,8 @@ function Login() {
 
       await navigate({ to: "/", replace: true });
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível entrar. Tente novamente."
-      );
+      console.error("[login] falha ao entrar:", authErrorLog(error), error);
+      setErrorMessage(loginErrorMessage(error));
     } finally {
       setLoading(false);
     }
