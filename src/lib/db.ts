@@ -97,7 +97,7 @@ export function useDeleteRow(table: TableName, label: string) {
     onError: (error: any) =>
       toast.error(
         error?.message?.includes("violates foreign key") || error?.code === "23503"
-          ? "Não é possível excluir: existem registros vinculados (pontos, equipamentos, dispositivos, manutenções ou certificações). Para dispositivos com histórico, marque como "Inativo". Remova ou altere os vínculos antes."
+          ? "Não é possível excluir: existem registros vinculados (pontos, equipamentos, dispositivos, manutenções ou certificações). Para dispositivos com histórico, marque como Inativo. Remova ou altere os vínculos antes."
           : (error?.message ?? "Erro ao excluir."),
       ),
   });
