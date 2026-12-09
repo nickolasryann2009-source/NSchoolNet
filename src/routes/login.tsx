@@ -1,7 +1,6 @@
-
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole, Mail, Network } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,13 +9,23 @@ import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/netschool/ThemeToggle";
 import {
   authErrorLog,
-  loginErrorMessage,
-  resendConfirmationErrorMessage,
+  loginErrorInfo,
+  resendConfirmationErrorInfo,
+  type AuthErrorInfo,
 } from "@/lib/auth-errors";
+import {
+  EMAIL_CONFIRMATION_COOLDOWN_SECONDS,
+  cooldownSecondsForAuthError,
+  formatCooldown,
+  readEmailCooldown,
+} from "@/lib/email-cooldown";
+import { useEmailCooldown } from "@/hooks/use-email-cooldown";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { contaCriada?: boolean } =>
-    search["contaCriada"] === true || search["contaCriada"] === "true" || search["contaCriada"] === "1"
+    search["contaCriada"] === true ||
+    search["contaCriada"] === "true" ||
+    search["contaCriada"] === "1"
       ? { contaCriada: true }
       : {},
   head: () => ({
@@ -37,9 +46,25 @@ function Login() {
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
   const [resendError, setResendError] = useState("");
+  const loginInFlight = useRef(false);
+  const resendInFlight = useRef(false);
+  const resendCooldown = useEmailCooldown(lastEmail);
+
+  function applyResendCooldown(info: AuthErrorInfo, email: string) {
+    const seconds = cooldownSecondsForAuthError(info);
+    if (seconds > 0) resendCooldown.start(seconds, email);
+  }
 
   async function handleResendConfirmation() {
-    if (!lastEmail) return;
+    if (
+      !lastEmail ||
+      resendInFlight.current ||
+      resendCooldown.remaining > 0 ||
+      readEmailCooldown(lastEmail) > 0
+    ) {
+      return;
+    }
+    resendInFlight.current = true;
     setResendState("sending");
     setResendError("");
     try {
@@ -49,21 +74,36 @@ function Login() {
         options: { emailRedirectTo: `${window.location.origin}/login` },
       });
       if (error) {
-        console.warn("[login] reenvio de confirmação recusado:", authErrorLog(error));
+        const info = resendConfirmationErrorInfo(error);
+        console.warn("[login] reenvio de confirmação recusado:", {
+          email: lastEmail,
+          ...authErrorLog(error),
+        });
         setResendState("idle");
-        setResendError(resendConfirmationErrorMessage(error));
+        setResendError(info.message);
+        applyResendCooldown(info, lastEmail);
         return;
       }
       setResendState("sent");
+      resendCooldown.start(EMAIL_CONFIRMATION_COOLDOWN_SECONDS, lastEmail);
     } catch (error) {
-      console.error("[login] falha inesperada ao reenviar confirmação:", authErrorLog(error));
+      const info = resendConfirmationErrorInfo(error);
+      console.error("[login] falha inesperada ao reenviar confirmação:", {
+        email: lastEmail,
+        ...authErrorLog(error),
+      });
       setResendState("idle");
-      setResendError(resendConfirmationErrorMessage(error));
+      setResendError(info.message);
+      applyResendCooldown(info, lastEmail);
+    } finally {
+      resendInFlight.current = false;
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (loginInFlight.current) return;
+    loginInFlight.current = true;
     setErrorMessage("");
     setNeedsConfirmation(false);
     setResendState("idle");
@@ -87,7 +127,19 @@ function Login() {
       }
 
       const db = supabase as unknown as {
-        from: (table: string) => any;
+        from: (table: string) => {
+          select: (columns: string) => {
+            eq: (
+              column: string,
+              value: string,
+            ) => {
+              maybeSingle: () => Promise<{
+                data: Record<string, unknown> | null;
+                error: unknown;
+              }>;
+            };
+          };
+        };
       };
 
       const { data: roleData, error: roleError } = await db
@@ -95,10 +147,14 @@ function Login() {
         .select("role")
         .eq("user_id", data.user.id)
         .maybeSingle();
+      const role = roleData?.["role"];
 
-      if (roleError || !roleData || !["manager", "teacher"].includes(roleData.role)) {
+      if (roleError || typeof role !== "string" || !["manager", "teacher"].includes(role)) {
         if (roleError) {
-          console.error("[login] não foi possível ler o papel do usuário:", authErrorLog(roleError));
+          console.error(
+            "[login] não foi possível ler o papel do usuário:",
+            authErrorLog(roleError),
+          );
         }
         await supabase.auth.signOut();
         throw new Error("Acesso não autorizado. Procure o administrador.");
@@ -110,9 +166,12 @@ function Login() {
         .eq("id", data.user.id)
         .maybeSingle();
       if (profileError) {
-        console.warn("[login] não foi possível ler o perfil do usuário:", authErrorLog(profileError));
+        console.warn(
+          "[login] não foi possível ler o perfil do usuário:",
+          authErrorLog(profileError),
+        );
       }
-      if (profile?.status === "blocked") {
+      if (profile?.["status"] === "blocked") {
         await supabase.auth.signOut();
         throw new Error("Conta bloqueada. Procure o administrador.");
       }
@@ -120,13 +179,11 @@ function Login() {
       await navigate({ to: "/", replace: true });
     } catch (error) {
       console.error("[login] falha ao entrar:", authErrorLog(error), error);
-      const code = (error as { code?: string } | null)?.code;
-      const message = (error as { message?: string } | null)?.message ?? "";
-      setNeedsConfirmation(
-        code === "email_not_confirmed" || /email not confirmed/i.test(message),
-      );
-      setErrorMessage(loginErrorMessage(error));
+      const info = loginErrorInfo(error);
+      setNeedsConfirmation(info.kind === "email_not_confirmed");
+      setErrorMessage(info.message);
     } finally {
+      loginInFlight.current = false;
       setLoading(false);
     }
   }
@@ -153,17 +210,21 @@ function Login() {
             Gestão da Rede Estruturada Escolar
           </p>
 
-          <h1 id="login-title" className="font-display text-3xl font-bold leading-tight text-foreground">
+          <h1
+            id="login-title"
+            className="font-display text-3xl font-bold leading-tight text-foreground"
+          >
             School Cables Connect
           </h1>
 
-          <p className="mt-3 text-sm text-muted-foreground">
-            Entre com sua conta autorizada.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">Entre com sua conta autorizada.</p>
 
           {contaCriada && (
-            <p role="status" className="mt-4 rounded-md border border-border bg-card px-3 py-2 text-sm text-success">
-              Conta criada! Entre com seu e-mail e senha.
+            <p
+              role="status"
+              className="mt-4 rounded-md border border-border bg-card px-3 py-2 text-sm text-success"
+            >
+              Cadastro realizado com sucesso! Entre com seu e-mail e senha.
             </p>
           )}
 
@@ -173,7 +234,10 @@ function Login() {
                 E-mail
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
+                <Mail
+                  className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <Input
                   id="email"
                   name="email"
@@ -191,7 +255,10 @@ function Login() {
                 Senha
               </label>
               <div className="relative">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground" aria-hidden="true" />
+                <LockKeyhole
+                  className="pointer-events-none absolute left-3 top-3.5 size-4 text-muted-foreground"
+                  aria-hidden="true"
+                />
                 <PasswordInput
                   id="password"
                   name="password"
@@ -229,10 +296,14 @@ function Login() {
                       type="button"
                       variant="outline"
                       className="mt-2 h-9 w-full"
-                      disabled={resendState === "sending"}
+                      disabled={resendState === "sending" || resendCooldown.remaining > 0}
                       onClick={() => void handleResendConfirmation()}
                     >
-                      {resendState === "sending" ? "Reenviando..." : "Reenviar confirmação"}
+                      {resendState === "sending"
+                        ? "Reenviando..."
+                        : resendCooldown.remaining > 0
+                          ? `Reenviar em ${formatCooldown(resendCooldown.remaining)}`
+                          : "Reenviar confirmação"}
                     </Button>
                   </>
                 )}
@@ -246,8 +317,12 @@ function Login() {
           </form>
 
           <div className="mt-4 flex justify-between text-sm">
-            <Link to="/esqueci-senha" className="text-primary hover:underline">Esqueceu sua senha?</Link>
-            <Link to="/cadastro" className="text-primary hover:underline">Criar conta</Link>
+            <Link to="/esqueci-senha" className="text-primary hover:underline">
+              Esqueceu sua senha?
+            </Link>
+            <Link to="/cadastro" className="text-primary hover:underline">
+              Criar conta
+            </Link>
           </div>
 
           <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">

@@ -1,8 +1,12 @@
 import { describe, expect, it } from "bun:test";
 
 import {
+  loginErrorInfo,
   loginErrorMessage,
+  passwordResetErrorInfo,
+  resendConfirmationErrorInfo,
   resendConfirmationErrorMessage,
+  signupErrorInfo,
   signupErrorMessage,
 } from "./auth-errors";
 
@@ -31,28 +35,50 @@ describe("mensagens de erro do cadastro", () => {
 
   it("diferencia falha ao criar perfil e ao atribuir cargo", () => {
     expect(
-      signupErrorMessage({ code: "unexpected_failure", message: "NS_PROFILE_CREATE_FAILED" }),
-    ).toContain("perfil");
+      signupErrorInfo({ code: "unexpected_failure", message: "NS_PROFILE_CREATE_FAILED" }),
+    ).toMatchObject({ kind: "profile_failed" });
     expect(
-      signupErrorMessage({ code: "unexpected_failure", message: "NS_ROLE_ASSIGN_FAILED" }),
-    ).toContain("cargo inicial");
+      signupErrorInfo({ code: "unexpected_failure", message: "NS_ROLE_ASSIGN_FAILED" }),
+    ).toMatchObject({ kind: "role_failed" });
   });
 
   it("diferencia violação de RLS", () => {
     expect(
-      signupErrorMessage({ code: "unexpected_failure", message: "row-level security policy" }),
-    ).toContain("permissão");
+      signupErrorInfo({ code: "unexpected_failure", message: "row-level security policy" }),
+    ).toMatchObject({ kind: "rls_failed" });
   });
 
   it("diferencia erro de comunicação", () => {
-    expect(signupErrorMessage({ name: "AuthRetryableFetchError", message: "Failed to fetch" }))
-      .toContain("conexão");
+    expect(
+      signupErrorMessage({ name: "AuthRetryableFetchError", message: "Failed to fetch" }),
+    ).toContain("conexão");
   });
 
-  it("diferencia limite de envio de e-mail", () => {
-    expect(
-      signupErrorMessage({ code: "over_email_send_rate_limit", message: "For security purposes" }),
-    ).toContain("Muitas tentativas");
+  it("identifica a janela curta de reenvio usando os segundos do Supabase", () => {
+    const info = signupErrorInfo({
+      code: "over_email_send_rate_limit",
+      message: "For security purposes, you can only request this after 30 seconds.",
+    });
+    expect(info.kind).toBe("email_rate_limit");
+    expect(info.retryAfterSeconds).toBe(30);
+    expect(info.message).toContain("30 segundos");
+  });
+
+  it("identifica a cota do serviço de e-mail embutido sem inventar segundos", () => {
+    const info = signupErrorInfo({
+      code: "over_email_send_rate_limit",
+      message: "email rate limit exceeded",
+    });
+    expect(info.kind).toBe("email_hourly_limit");
+    expect(info.retryAfterSeconds).toBeUndefined();
+    expect(info.message).toContain("2 e-mails por hora");
+    expect(info.message).toContain("SMTP próprio");
+  });
+
+  it("identifica o limite por IP separadamente", () => {
+    const info = signupErrorInfo({ code: "over_request_rate_limit" });
+    expect(info.kind).toBe("request_rate_limit");
+    expect(info.message).toContain("Limite temporário");
   });
 
   it("explica a limitação do SMTP padrão do Supabase", () => {
@@ -73,6 +99,10 @@ describe("mensagens de erro do login", () => {
   it("não revela se o e-mail existe", () => {
     expect(loginErrorMessage({ code: "invalid_credentials" })).toBe("E-mail ou senha inválidos.");
   });
+
+  it("diferencia bloqueio temporário por IP", () => {
+    expect(loginErrorInfo({ code: "over_request_rate_limit" }).kind).toBe("request_rate_limit");
+  });
 });
 
 describe("mensagens de erro do reenvio de confirmação", () => {
@@ -85,9 +115,42 @@ describe("mensagens de erro do reenvio de confirmação", () => {
     ).toContain("SMTP próprio");
   });
 
-  it("pede espera em caso de limite", () => {
+  it("pede espera em caso de limite e devolve os segundos", () => {
+    const info = resendConfirmationErrorInfo({
+      code: "over_email_send_rate_limit",
+      message: "For security purposes, you can only request this after 23 seconds.",
+    });
+    expect(info.kind).toBe("email_rate_limit");
+    expect(info.retryAfterSeconds).toBe(23);
+    expect(info.message).toContain("23 segundos");
+  });
+
+  it("diferencia a cota horária do serviço embutido", () => {
+    const info = resendConfirmationErrorInfo({
+      code: "over_email_send_rate_limit",
+      message: "email rate limit exceeded",
+    });
+    expect(info.kind).toBe("email_hourly_limit");
+    expect(info.message).toContain("2 e-mails por hora");
+  });
+});
+
+describe("mensagens de erro da recuperação de senha", () => {
+  it("não trata falha de SMTP como sucesso", () => {
+    const info = passwordResetErrorInfo({
+      code: "email_send_failed",
+      message: "Error sending recovery email",
+    });
+    expect(info.kind).toBe("email_send_failed");
+    expect(info.message).toContain("SMTP");
+  });
+
+  it("respeita o limite de e-mail", () => {
     expect(
-      resendConfirmationErrorMessage({ code: "over_email_send_rate_limit" }),
-    ).toContain("Aguarde");
+      passwordResetErrorInfo({
+        code: "over_email_send_rate_limit",
+        message: "For security purposes, you can only request this after 45 seconds.",
+      }),
+    ).toMatchObject({ kind: "email_rate_limit", retryAfterSeconds: 45 });
   });
 });
