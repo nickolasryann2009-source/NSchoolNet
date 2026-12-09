@@ -1,5 +1,5 @@
 
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, LockKeyhole, Mail, Network } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
@@ -56,6 +56,16 @@ function Login() {
       if (roleError || !roleData || !["manager", "teacher"].includes(roleData.role)) {
         await supabase.auth.signOut();
         throw new Error("Acesso não autorizado. Procure o administrador.");
+      }
+
+      const { data: profile } = await db
+        .from("profiles")
+        .select("status")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (profile?.status === "blocked") {
+        await supabase.auth.signOut();
+        throw new Error("Conta bloqueada. Procure o administrador.");
       }
 
       await navigate({ to: "/", replace: true });
@@ -147,6 +157,11 @@ function Login() {
               {!loading && <ArrowRight aria-hidden="true" />}
             </Button>
           </form>
+
+          <div className="mt-4 flex justify-between text-sm">
+            <Link to="/esqueci-senha" className="text-primary hover:underline">Esqueceu sua senha?</Link>
+            <Link to="/cadastro" className="text-primary hover:underline">Criar conta</Link>
+          </div>
 
           <div className="mt-6 border-t border-border pt-4 text-center text-xs text-muted-foreground">
             Acesso restrito a usuários autorizados

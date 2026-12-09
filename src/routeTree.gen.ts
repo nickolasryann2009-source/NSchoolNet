@@ -10,19 +10,30 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as CertificacaoRouteImport } from './routes/certificacao'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as DispositivosRouteImport } from './routes/dispositivos'
+import { Route as EsqueciSenhaRouteImport } from './routes/esqueci-senha'
 import { Route as EtiquetasRouteImport } from './routes/etiquetas'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ManutencoesRouteImport } from './routes/manutencoes'
 import { Route as PatchPanelsRouteImport } from './routes/patch-panels'
 import { Route as PontosRouteImport } from './routes/pontos'
 import { Route as RacksRouteImport } from './routes/racks'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SwitchesRouteImport } from './routes/switches'
+import { Route as UsuariosRouteImport } from './routes/usuarios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroRoute = CadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CertificacaoRoute = CertificacaoRouteImport.update({
@@ -33,6 +44,16 @@ const CertificacaoRoute = CertificacaoRouteImport.update({
 const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
   id: '/configuracoes',
   path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DispositivosRoute = DispositivosRouteImport.update({
+  id: '/dispositivos',
+  path: '/dispositivos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EsqueciSenhaRoute = EsqueciSenhaRouteImport.update({
+  id: '/esqueci-senha',
+  path: '/esqueci-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EtiquetasRoute = EtiquetasRouteImport.update({
@@ -50,6 +71,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManutencoesRoute = ManutencoesRouteImport.update({
+  id: '/manutencoes',
+  path: '/manutencoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PatchPanelsRoute = PatchPanelsRouteImport.update({
   id: '/patch-panels',
   path: '/patch-panels',
@@ -65,99 +91,151 @@ const RacksRoute = RacksRouteImport.update({
   path: '/racks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SwitchesRoute = SwitchesRouteImport.update({
   id: '/switches',
   path: '/switches',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UsuariosRoute = UsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/cadastro': typeof CadastroRoute
   '/certificacao': typeof CertificacaoRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/dispositivos': typeof DispositivosRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
   '/etiquetas': typeof EtiquetasRoute
   '/inventario': typeof InventarioRoute
   '/login': typeof LoginRoute
+  '/manutencoes': typeof ManutencoesRoute
   '/patch-panels': typeof PatchPanelsRoute
   '/pontos': typeof PontosRoute
   '/racks': typeof RacksRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/switches': typeof SwitchesRoute
+  '/usuarios': typeof UsuariosRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cadastro': typeof CadastroRoute
   '/certificacao': typeof CertificacaoRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/dispositivos': typeof DispositivosRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
   '/etiquetas': typeof EtiquetasRoute
   '/inventario': typeof InventarioRoute
   '/login': typeof LoginRoute
+  '/manutencoes': typeof ManutencoesRoute
   '/patch-panels': typeof PatchPanelsRoute
   '/pontos': typeof PontosRoute
   '/racks': typeof RacksRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/switches': typeof SwitchesRoute
+  '/usuarios': typeof UsuariosRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/cadastro': typeof CadastroRoute
   '/certificacao': typeof CertificacaoRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/dispositivos': typeof DispositivosRoute
+  '/esqueci-senha': typeof EsqueciSenhaRoute
   '/etiquetas': typeof EtiquetasRoute
   '/inventario': typeof InventarioRoute
   '/login': typeof LoginRoute
+  '/manutencoes': typeof ManutencoesRoute
   '/patch-panels': typeof PatchPanelsRoute
   '/pontos': typeof PontosRoute
   '/racks': typeof RacksRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/switches': typeof SwitchesRoute
+  '/usuarios': typeof UsuariosRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/cadastro'
     | '/certificacao'
     | '/configuracoes'
+    | '/dispositivos'
+    | '/esqueci-senha'
     | '/etiquetas'
     | '/inventario'
     | '/login'
+    | '/manutencoes'
     | '/patch-panels'
     | '/pontos'
     | '/racks'
+    | '/reset-password'
     | '/switches'
+    | '/usuarios'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cadastro'
     | '/certificacao'
     | '/configuracoes'
+    | '/dispositivos'
+    | '/esqueci-senha'
     | '/etiquetas'
     | '/inventario'
     | '/login'
+    | '/manutencoes'
     | '/patch-panels'
     | '/pontos'
     | '/racks'
+    | '/reset-password'
     | '/switches'
+    | '/usuarios'
   id:
     | '__root__'
     | '/'
+    | '/cadastro'
     | '/certificacao'
     | '/configuracoes'
+    | '/dispositivos'
+    | '/esqueci-senha'
     | '/etiquetas'
     | '/inventario'
     | '/login'
+    | '/manutencoes'
     | '/patch-panels'
     | '/pontos'
     | '/racks'
+    | '/reset-password'
     | '/switches'
+    | '/usuarios'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CadastroRoute: typeof CadastroRoute
   CertificacaoRoute: typeof CertificacaoRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
+  DispositivosRoute: typeof DispositivosRoute
+  EsqueciSenhaRoute: typeof EsqueciSenhaRoute
   EtiquetasRoute: typeof EtiquetasRoute
   InventarioRoute: typeof InventarioRoute
   LoginRoute: typeof LoginRoute
+  ManutencoesRoute: typeof ManutencoesRoute
   PatchPanelsRoute: typeof PatchPanelsRoute
   PontosRoute: typeof PontosRoute
   RacksRoute: typeof RacksRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SwitchesRoute: typeof SwitchesRoute
+  UsuariosRoute: typeof UsuariosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -167,6 +245,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro': {
+      id: '/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof CadastroRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/certificacao': {
@@ -181,6 +266,20 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes'
       fullPath: '/configuracoes'
       preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dispositivos': {
+      id: '/dispositivos'
+      path: '/dispositivos'
+      fullPath: '/dispositivos'
+      preLoaderRoute: typeof DispositivosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/esqueci-senha': {
+      id: '/esqueci-senha'
+      path: '/esqueci-senha'
+      fullPath: '/esqueci-senha'
+      preLoaderRoute: typeof EsqueciSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/etiquetas': {
@@ -204,6 +303,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manutencoes': {
+      id: '/manutencoes'
+      path: '/manutencoes'
+      fullPath: '/manutencoes'
+      preLoaderRoute: typeof ManutencoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/patch-panels': {
       id: '/patch-panels'
       path: '/patch-panels'
@@ -225,6 +331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RacksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/switches': {
       id: '/switches'
       path: '/switches'
@@ -232,20 +345,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SwitchesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/usuarios': {
+      id: '/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof UsuariosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CadastroRoute: CadastroRoute,
   CertificacaoRoute: CertificacaoRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
+  DispositivosRoute: DispositivosRoute,
+  EsqueciSenhaRoute: EsqueciSenhaRoute,
   EtiquetasRoute: EtiquetasRoute,
   InventarioRoute: InventarioRoute,
   LoginRoute: LoginRoute,
+  ManutencoesRoute: ManutencoesRoute,
   PatchPanelsRoute: PatchPanelsRoute,
   PontosRoute: PontosRoute,
   RacksRoute: RacksRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SwitchesRoute: SwitchesRoute,
+  UsuariosRoute: UsuariosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

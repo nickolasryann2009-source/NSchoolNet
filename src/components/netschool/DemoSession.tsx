@@ -16,6 +16,7 @@ type SessionContextType = {
   entered: boolean;
   user: User | null;
   role: "manager" | "teacher" | null;
+  isManager: boolean;
   enter: () => void;
   leave: () => Promise<void>;
 };
@@ -60,6 +61,19 @@ export function DemoSessionProvider({ children }: { children: ReactNode }) {
           !roleData ||
           !["manager", "teacher"].includes(roleData.role)
         ) {
+          setUser(null);
+          setRole(null);
+          await supabase.auth.signOut();
+          return;
+        }
+
+        const { data: profile } = await db
+          .from("profiles")
+          .select("status")
+          .eq("id", nextUser.id)
+          .maybeSingle();
+        if (!active || currentRequest !== requestId) return;
+        if (profile?.status === "blocked") {
           setUser(null);
           setRole(null);
           await supabase.auth.signOut();
@@ -122,6 +136,7 @@ export function DemoSessionProvider({ children }: { children: ReactNode }) {
         entered: !!user && !!role,
         user,
         role,
+        isManager: role === "manager",
         enter: () => {},
         leave,
       }}
@@ -141,6 +156,8 @@ export function useDemoSession() {
   return session;
 }
 
+const PUBLIC_PATHS = ["/login", "/cadastro", "/esqueci-senha", "/reset-password"];
+
 export function DemoEntryBoundary({ children }: { children: ReactNode }) {
   const { ready, entered } = useDemoSession();
 
@@ -149,10 +166,11 @@ export function DemoEntryBoundary({ children }: { children: ReactNode }) {
   });
 
   const navigate = useNavigate();
-  const isLogin = pathname === "/login";
+  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const isLogin = pathname === "/login" || pathname === "/cadastro" || pathname === "/esqueci-senha";
 
   useEffect(() => {
-    if (ready && !entered && !isLogin) {
+    if (ready && !entered && !isPublic) {
       void navigate({ to: "/login", replace: true });
     }
 
@@ -162,7 +180,7 @@ export function DemoEntryBoundary({ children }: { children: ReactNode }) {
   }, [ready, entered, isLogin, navigate]);
 
   if (!ready) return null;
-  if (!isLogin && !entered) return null;
+  if (!isPublic && !entered) return null;
 
   return children;
 }

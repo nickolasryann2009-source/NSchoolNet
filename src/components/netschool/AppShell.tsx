@@ -12,6 +12,9 @@ import {
   Boxes,
   Router as RouterIcon,
   LogOut,
+  Monitor,
+  Wrench,
+  Users,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -30,6 +33,9 @@ const NAV = [
   { to: "/switches", label: "Switches", icon: RouterIcon },
   { to: "/certificacao", label: "Certificação", icon: ShieldCheck },
   { to: "/etiquetas", label: "Etiquetas", icon: Tag },
+  { to: "/dispositivos", label: "Dispositivos", icon: Monitor },
+  { to: "/manutencoes", label: "Manutenções", icon: Wrench },
+  { to: "/usuarios", label: "Usuários", icon: Users, managerOnly: true },
   { to: "/configuracoes", label: "Configurações", icon: Settings, managerOnly: true },
 ] as const;
 

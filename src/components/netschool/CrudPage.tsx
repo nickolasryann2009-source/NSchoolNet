@@ -27,7 +27,9 @@ export function CrudPage<T extends { id: string; code?: string }>({
   formDescription,
   readOnly = false,
   validate,
+  filter,
 }: {
+  filter?: ((row: T) => boolean) | undefined;
   validate?: ((values: Record<string, unknown>, editingId: string | undefined) => Record<string, string>) | undefined;
   table: TableName;
   label: string;
@@ -55,17 +57,18 @@ export function CrudPage<T extends { id: string; code?: string }>({
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
+    const base = filter ? rows.filter(filter) : rows;
 
-    if (!term) return rows;
+    if (!term) return base;
 
-    return rows.filter((row) =>
+    return base.filter((row) =>
       searchKeys.some((key) =>
         String((row as any)[key] ?? "")
           .toLowerCase()
           .includes(term)
       )
     );
-  }, [rows, search, searchKeys]);
+  }, [rows, search, searchKeys, filter]);
 
   return (
     <>

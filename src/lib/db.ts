@@ -15,7 +15,9 @@ export type TableName =
   | "switches"
   | "network_points"
   | "certifications"
-  | "certification_criteria";
+  | "certification_criteria"
+  | "devices"
+  | "maintenances";
 
 const DEFAULT_ORDER: Record<TableName, string> = {
   sectors: "code",
@@ -25,6 +27,8 @@ const DEFAULT_ORDER: Record<TableName, string> = {
   network_points: "code",
   certifications: "tested_at",
   certification_criteria: "category",
+  devices: "name",
+  maintenances: "opened_at",
 };
 
 export function useRows<T>(table: TableName, options?: { descending?: boolean }) {
@@ -49,6 +53,9 @@ function friendlyError(error: { message?: string; code?: string }) {
   if (ns?.[1]) return ns[1];
   if (msg.includes("ports_positive") || msg.includes("port_count_positive")) return "Números de porta devem ser a partir de 1.";
   if (error.code === "42501" || msg.includes("row-level security")) return "Você não tem permissão para alterar este registro.";
+  if (msg.includes("devices_mac_uniq")) return "Já existe um dispositivo com esse MAC.";
+  if (msg.includes("devices_asset_tag_uniq")) return "Já existe um dispositivo com esse patrimônio.";
+  if (msg.includes("inet")) return "IP inválido.";
   if (msg.includes("mgmt_ip_uniq")) return "Já existe um switch com esse IP de gerenciamento.";
   if (error.code === "23505" || msg.includes("duplicate key")) {
     return "Já existe um registro com esse código.";
@@ -90,7 +97,7 @@ export function useDeleteRow(table: TableName, label: string) {
     onError: (error: any) =>
       toast.error(
         error?.message?.includes("violates foreign key") || error?.code === "23503"
-          ? "Não é possível excluir: existem registros vinculados (pontos, equipamentos ou certificações). Remova ou altere os vínculos antes."
+          ? "Não é possível excluir: existem registros vinculados (pontos, equipamentos, dispositivos, manutenções ou certificações). Para dispositivos com histórico, marque como "Inativo". Remova ou altere os vínculos antes."
           : (error?.message ?? "Erro ao excluir."),
       ),
   });

@@ -166,3 +166,32 @@ export function buildPointCode(
   }
   return parts.join("-").toUpperCase();
 }
+
+export interface Device {
+  id: string;
+  name: string;
+  device_type: string;
+  manufacturer: string | null;
+  model: string | null;
+  asset_tag: string | null;
+  ip_address: string | null;
+  mac_address: string | null;
+  sector_id: string | null;
+  network_point_id: string | null;
+  rack_id: string | null;
+  status: string;
+  notes: string | null;
+}
+
+export interface Maintenance {
+  id: string;
+  device_id: string;
+  problem: string;
+  opened_at: string;
+  responsible: string | null;
+  priority: string;
+  status: string;
+  solution: string | null;
+  closed_at: string | null;
+  notes: string | null;
+}
