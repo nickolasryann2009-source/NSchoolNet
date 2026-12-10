@@ -1,3 +1,4 @@
+import { CheckCircle2, Clock, Wrench } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -68,9 +69,9 @@ function ManutencoesPage() {
         extraContent={
           <>
             <div className="mb-4 grid gap-4 sm:grid-cols-3">
-              <StatCard label="Aguardando" value={count("AGUARDANDO")} />
-              <StatCard label="Em manutenção" value={count("EM_MANUTENCAO")} />
-              <StatCard label="Resolvido" value={count("RESOLVIDO")} />
+              <StatCard label="Aguardando" value={count("AGUARDANDO")} icon={Clock} />
+              <StatCard label="Em manutenção" value={count("EM_MANUTENCAO")} icon={Wrench} />
+              <StatCard label="Resolvido" value={count("RESOLVIDO")} icon={CheckCircle2} tone="success" />
             </div>
             <div className="mb-4 flex flex-wrap gap-3">
               <FilterSelect label="Dispositivo" value={device} onChange={setDevice} options={deviceOptions} />
