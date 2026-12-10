@@ -276,50 +276,13 @@ function Login() {
               </p>
             )}
 
-            {needsConfirmation && (
-              <div className="rounded-md border border-border bg-card px-3 py-3">
-                {resendState === "sent" ? (
-                  <p role="status" className="text-sm text-success">
-                    E-mail de confirmação reenviado. Verifique também a caixa de spam.
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-sm text-muted-foreground">
-                      Não recebeu o e-mail? Reenvie a confirmação para {lastEmail}.
-                    </p>
-                    {resendError && (
-                      <p role="alert" className="mt-2 text-sm text-destructive">
-                        {resendError}
-                      </p>
-                    )}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="mt-2 h-9 w-full"
-                      disabled={resendState === "sending" || resendCooldown.remaining > 0}
-                      onClick={() => void handleResendConfirmation()}
-                    >
-                      {resendState === "sending"
-                        ? "Reenviando..."
-                        : resendCooldown.remaining > 0
-                          ? `Reenviar em ${formatCooldown(resendCooldown.remaining)}`
-                          : "Reenviar confirmação"}
-                    </Button>
-                  </>
-                )}
-              </div>
-            )}
-
             <Button type="submit" disabled={loading} className="h-11 w-full">
               {loading ? "Entrando..." : "Entrar"}
               {!loading && <ArrowRight aria-hidden="true" />}
             </Button>
           </form>
 
-          <div className="mt-4 flex justify-between text-sm">
-            <Link to="/esqueci-senha" className="text-primary hover:underline">
-              Esqueceu sua senha?
-            </Link>
+          <div className="mt-4 flex justify-end text-sm">
             <Link to="/cadastro" className="text-primary hover:underline">
               Criar conta
             </Link>

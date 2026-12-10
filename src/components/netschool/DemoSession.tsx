@@ -156,7 +156,7 @@ export function useDemoSession() {
   return session;
 }
 
-const PUBLIC_PATHS = ["/login", "/cadastro", "/esqueci-senha", "/reset-password"];
+const PUBLIC_PATHS = ["/login", "/cadastro"];
 
 export function DemoEntryBoundary({ children }: { children: ReactNode }) {
   const { ready, entered } = useDemoSession();
@@ -167,7 +167,7 @@ export function DemoEntryBoundary({ children }: { children: ReactNode }) {
 
   const navigate = useNavigate();
   const isPublic = PUBLIC_PATHS.includes(pathname);
-  const isLogin = pathname === "/login" || pathname === "/cadastro" || pathname === "/esqueci-senha";
+  const isLogin = pathname === "/login" || pathname === "/cadastro";
 
   useEffect(() => {
     if (ready && !entered && !isPublic) {
