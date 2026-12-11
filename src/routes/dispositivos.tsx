@@ -64,8 +64,6 @@ function DispositivosPage() {
           { name: "model", label: "Modelo" },
           { name: "asset_tag", label: "Patrimônio" },
           { name: "status", label: "Estado", type: "select", required: true, options: toOptions(DEVICE_STATUS) },
-          { name: "ip_address", label: "IP", placeholder: "192.168.0.10" },
-          { name: "mac_address", label: "MAC", placeholder: "AA:BB:CC:DD:EE:FF" },
           { name: "sector_id", label: "Sala/setor", type: "select", options: refOptions(sectors) },
           { name: "rack_id", label: "Rack", type: "select", options: refOptions(racks) },
           { name: "network_point_id", label: "Ponto de rede", type: "select", options: refOptions(points) },
